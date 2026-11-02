@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор стоимости дизайн-проекта</title>
+<meta name="description" content="Узнайте стоимость дизайн-проекта и авторского надзора по площади вашей квартиры и посмотрите, что входит в каждую часть.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#2E3222; --ink-soft:#6b6e62; --blue:#1D4870; --terra:#765231; --paper:#F1F0EE; --white:#FFFFFF; --line:#e4e2dd; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; background:var(--white); color:var(--ink); font-family:"Montserrat",system-ui,sans-serif; font-weight:300; font-size:16px; line-height:1.5; }
+  .wrap { max-width:680px; margin:0 auto; padding:24px 16px 64px; }
+  .frame { display:flex; justify-content:space-between; font-size:12px; letter-spacing:.04em; color:var(--ink-soft); padding-bottom:10px; border-bottom:2px solid var(--blue); margin-bottom:28px; }
+  h1,h2,h3,.big { font-family:"Oswald",sans-serif; font-weight:600; letter-spacing:.005em; }
+  h1 { font-size:clamp(28px,8vw,48px); line-height:1.05; margin:0 0 14px; text-transform:uppercase; }
+  h1 .acc { color:var(--blue); white-space:nowrap; }
+  .dots { display:flex; gap:6px; margin:0 0 18px; }
+  .dots i { width:10px; height:10px; border-radius:50%; background:var(--blue); display:block; }
+  .lead { margin:0 0 32px; }
+  section.step { margin:0 0 34px; }
+  .stephead { display:flex; align-items:baseline; gap:12px; border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:14px; }
+  .num { font-family:"Oswald",sans-serif; font-weight:500; color:var(--blue); font-size:22px; }
+  h2 { font-size:22px; margin:0; text-transform:uppercase; }
+  .hint { font-size:14px; color:var(--ink-soft); margin:0 0 14px; }
+  label.f { display:block; font-size:12.5px; color:var(--ink-soft); }
+  label.f input, label.f select { display:block; width:100%; margin-top:4px; padding:11px 10px; font:inherit; font-weight:600; font-size:17px; color:var(--ink); background:var(--white); border:1.5px solid var(--line); border-radius:10px; }
+  .area { max-width:220px; }
+  .opt { border:1.5px solid var(--line); border-radius:12px; padding:14px; margin:0 0 10px; background:var(--white); }
+  .opt.off { background:var(--paper); }
+  .opt.locked { opacity:.6; }
+  .opt .top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .opt .title { font-family:"Oswald",sans-serif; font-weight:500; font-size:18px; text-transform:uppercase; line-height:1.2; }
+  .opt .price { font-size:13px; color:var(--ink-soft); margin-top:2px; }
+  .opt .incl { font-size:14px; margin:8px 0 0; }
+  .opt .lose { display:none; font-size:14px; margin:10px 0 0; padding:10px 12px; border-left:3px solid var(--terra); background:var(--white); color:var(--ink); }
+  .opt.off .lose { display:block; }
+  .opt.off .incl { display:none; }
+  .opt.off .price { display:none; }
+  .lose b { color:var(--terra); font-weight:600; }
+  .lose .sv { display:block; color:var(--blue); font-weight:600; margin-bottom:4px; }
+  .sw { position:relative; flex:none; width:50px; height:28px; border-radius:999px; border:0; background:#85867c; cursor:pointer; padding:0; transition:background .15s; touch-action:manipulation; }
+  .sw::before { content:""; position:absolute; inset:-8px -6px; }
+  .sw::after { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:var(--white); transition:left .15s; }
+  @media (prefers-reduced-motion: reduce) { .sw, .sw::after { transition:none; } }
+  .sw[aria-checked="true"] { background:var(--blue); }
+  .sw[aria-checked="true"]::after { left:25px; }
+  .sw:disabled { cursor:not-allowed; }
+  .always { font-size:12px; color:var(--blue); font-weight:600; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; }
+  .sub { margin:6px 0 0 14px; }
+  details.help { margin:8px 0 0; font-size:14px; }
+  details.help summary { cursor:pointer; color:var(--blue); padding:10px 0; touch-action:manipulation; }
+  details.help p { margin:6px 0 0; }
+  .result { background:var(--paper); border-radius:14px; padding:20px 18px; margin:0 0 34px; }
+  .result h3 { margin:0 0 4px; font-size:15px; text-transform:uppercase; color:var(--ink-soft); font-weight:500; }
+  .big { font-size:clamp(34px,9vw,46px); line-height:1.1; color:var(--blue); margin:0; }
+  .per { font-size:14px; color:var(--ink-soft); margin:2px 0 12px; }
+  .lines { margin:0; padding:0; list-style:none; font-size:14.5px; }
+  .lines li { display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-top:1px solid var(--line); }
+  .lines li span:last-child { font-weight:600; white-space:nowrap; }
+  .lines li.minus span:last-child { color:var(--terra); }
+  .note { font-size:13px; color:var(--ink-soft); margin:10px 0 0; }
+  .phase { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+  .phase:first-of-type { border-top:0; }
+  .phase b { font-family:"Oswald",sans-serif; font-weight:500; font-size:20px; white-space:nowrap; color:var(--blue); }
+  .phase small { display:block; color:var(--ink-soft); font-size:13px; }
+  .next { border-top:2px solid var(--blue); padding-top:18px; }
+  .next h2 { margin-bottom:8px; }
+  form .f { margin:0 0 10px; }
+  .phone { display:grid; grid-template-columns:110px 1fr; gap:10px; }
+  .chk { display:flex; gap:10px; align-items:flex-start; font-size:13.5px; margin:8px 0; }
+  .chk input { margin-top:1px; width:22px; height:22px; flex:none; accent-color:var(--blue); }
+  .chk { align-items:center; }
+  .btn { display:block; width:100%; margin-top:14px; padding:15px 18px; background:var(--blue); color:var(--white); border:0; border-radius:12px; font-family:"Oswald",sans-serif; font-weight:500; font-size:18px; text-transform:uppercase; letter-spacing:.03em; cursor:pointer; }
+  input[aria-invalid="true"] { border-color:var(--terra) !important; }
+  .formmsg { font-size:14px; color:var(--terra); min-height:1.4em; margin:8px 0 0; }
+  .bar { position:fixed; left:0; right:0; bottom:0; z-index:5; background:var(--blue); color:var(--white); padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:14px; }
+  .bar b { font-family:"Oswald",sans-serif; font-weight:500; font-size:19px; }
+  .bar a { color:var(--white); font-weight:600; white-space:nowrap; }
+  .bar.hidden { display:none !important; }
+  html { scroll-padding-bottom:80px; }
+  body { padding-bottom:64px; }
+  footer { display:flex; justify-content:space-between; font-size:12px; color:var(--ink-soft); border-top:1px solid var(--line); padding-top:12px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="frame"><span>Ника Чередникова</span><span>дизайн интерьера</span></div>
+  <h1>Стоимость <span class="acc">дизайн-проекта</span></h1>
+  <div class="dots"><i></i><i></i><i></i></div>
+  <p class="lead">Укажите площадь, и вы сразу увидите цену. Вы собираете только то, что нужно вам. Любую часть можно убрать, а рядом мы покажем, сколько это сэкономит и что вы возьмёте на себя.</p>
+
+  <section class="step">
+    <div class="stephead"><span class="num">1</span><h2>Площадь</h2></div>
+    <label class="f area">Площадь квартиры, м²<input id="area" type="number" inputmode="decimal" min="20" max="500" step="1" value="60"></label>
+    <p class="hint" id="areaHint" style="margin-top:8px"></p>
+  </section>
+
+  <section class="step">
+    <div class="stephead"><span class="num">2</span><h2>Дизайн-проект</h2></div>
+    <p class="hint">В проект всегда входят планировка, концепция и рабочие чертежи с развёртками.</p>
+
+    <div class="opt" id="oViz">
+      <div class="top"><div><div class="title">Визуализация</div><div class="price" id="pViz"></div></div><button class="sw" id="sViz" role="switch" aria-checked="true" aria-label="Визуализация"></button></div>
+      <p class="incl">Вы увидите свою квартиру до начала ремонта: цвет, свет, мебель в реальных пропорциях. Поправить картинку проще, чем переделывать готовое, и о промахах вы узнаете заранее.</p>
+      <p class="lose"><span class="sv"></span><b>Можно обойтись без визуализации</b> и сэкономить. Тогда решения по цвету, свету и мебели вы будете принимать по чертежам, а как всё выглядит вместе, станет видно уже в готовой квартире. Комплектация невозможна без визуализации, поэтому она тоже отключается.</p>
+    </div>
+
+    <div class="opt" id="oKp">
+      <div class="top"><div><div class="title">Комплектация в проекте</div><div class="price" id="pKp"></div></div><button class="sw" id="sKp" role="switch" aria-checked="true" aria-label="Комплектация в проекте"></button></div>
+      <p class="incl">Вы получаете одну ведомость на всю квартиру: от дивана до розеток и плинтусов. Вам не придётся выяснять, что ещё нужно купить, и в корзину не попадёт лишнее.</p>
+      <p class="lose"><span class="sv"></span><b>Можно взять короткую таблицу:</b> в ней останутся крупные вещи, которые задают стиль. Мелочи подберёте сами: затирку, герметик, профили, плинтусы, лампочки, розетки, споты. Вы сэкономите деньги, но потратите больше времени на поиски и магазины. <span class="lockmsg"></span></p>
+      <details class="help"><summary>Что влияет на концепцию, а что нет</summary>
+        <p>В вашей таблице останутся диван, стулья, тумба, обои, цвет краски, основная плитка и главные светильники. Они определяют стиль всей квартиры.</p>
+        <p>На вас ляжет выбор затирки и герметика, профилей, плинтусов, лампочек, розеток и выключателей, спотов и софитов. Они почти не меняют концепцию, но их нужно подобрать так, чтобы всё сочеталось.</p></details>
+    </div>
+
+    <div class="opt" id="oMeb">
+      <div class="top"><div><div class="title">Мебель по чертежам</div><div class="price">Стоит 3 000 ₽ за погонный метр</div></div><button class="sw" id="sMeb" role="switch" aria-checked="false" aria-label="Мебель по чертежам"></button></div>
+      <p class="incl" style="margin-top:8px">Мы проработаем шкафы и системы хранения под ваши вещи: размеры, наполнение и чертежи для мебельщика. Ваши вещи встанут на свои места с первого раза.</p>
+      <p class="note" id="mebNote" style="display:none">Сколько погонных метров хранения получится, станет ясно после утверждения планировки. Итоговую сумму мы посчитаем тогда, сейчас она не входит в расчёт.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="stephead"><span class="num">3</span><h2>Авторский надзор</h2></div>
+    <div class="opt" id="oSup">
+      <div class="top"><div><div class="title">Нужен авторский надзор</div><div class="price">Вы платите помесячно, пока идёт стройка</div></div><button class="sw" id="sSup" role="switch" aria-checked="true" aria-label="Авторский надзор"></button></div>
+      <p class="incl">Ника приезжает на объект, следит, чтобы стройка шла по проекту, и решает спорные моменты на месте. У вас есть один человек, который отвечает за результат.</p>
+      <p class="lose"><span class="sv"></span><b>Можно вести стройку без надзора.</b> Тогда за то, чтобы бригада делала по чертежам, и за решения на объекте отвечаете вы и ваши подрядчики.</p>
+    </div>
+    <div id="supOpts">
+      <div class="opt sub" id="oAdm">
+        <div class="top"><div><div class="title">Администратор стройки</div><div class="price" id="pAdm"></div></div><button class="sw" id="sAdm" role="switch" aria-checked="true" aria-label="Администратор стройки"></button></div>
+        <p class="incl">Пока идёт черновая стройка, администратор берёт на себя бытовую суету: пропуска для машин, закупку черновых материалов, поставки и текущие дела на объекте. Ваши выходные остаются при вас.</p>
+        <p class="lose"><span class="sv"></span><b>Можно справиться самим.</b> Тогда пропуска на машины, закупку стройматериалов и остальные хлопоты на объекте ваши.</p>
+      </div>
+      <div class="opt sub" id="oKs">
+        <div class="top"><div><div class="title">Комплектатор в надзоре</div><div class="price" id="pKs"></div></div><button class="sw" id="sKs" role="switch" aria-checked="true" aria-label="Комплектатор в надзоре"></button></div>
+        <p class="incl">Комплектатор подключается, когда началась чистовая отделка. Он следит за ценами и наличием, собирает коммерческие предложения, встречает доставки и проверяет, нет ли брака, а вы не сидите на звонках с магазинами.</p>
+        <p class="lose"><span class="sv"></span><b>Можно взять это на себя.</b> Тогда вы сами проверяете цены и наличие позиций из проекта, запрашиваете коммерческие предложения, встречаете доставки и смотрите, нет ли брака. <span class="lockmsg"></span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="result" id="result">
+    <h3>Дизайн-проект</h3>
+    <p class="big" id="rTotal" aria-live="polite"></p>
+    <p class="per" id="rPer"></p>
+    <ul class="lines" id="rLines"></ul>
+    <p class="note" id="rMeb" style="display:none">Мебель по чертежам стоит 3 000 ₽ за погонный метр. Метры мы посчитаем после утверждения планировки.</p>
+    <div id="rSup" style="margin-top:18px">
+      <h3>Авторский надзор, в месяц</h3>
+      <div class="phase"><div>Черновая отделка<small id="rDraftNote"></small></div><b id="rDraft"></b></div>
+      <div class="phase"><div>Чистовая отделка<small id="rFinNote"></small></div><b id="rFin"></b></div>
+      <p class="note">Заранее неизвестно, сколько продлится стройка, поэтому мы считаем надзор помесячно. Вы платите только за месяцы, когда он нужен.</p>
+    </div>
+    <p class="note" id="rSave" style="display:none"></p>
+  </section>
+
+  <section class="next" id="gate">
+    <h2>Получить расчёт в Telegram</h2>
+    <p>Оставьте контакты, и мы пришлём этот расчёт в Telegram: все выбранные услуги и что в них входит. Так вы обсудите его дома и покажете семье.</p>
+    <form id="leadForm" novalidate>
+      <label class="f">Как к вам обращаться?<input id="fName" type="text" autocomplete="given-name" maxlength="100"></label>
+      <div class="phone">
+        <label class="f">Код страны<select id="fCc"><option>+7</option><option>+375</option><option>+380</option><option>+374</option><option>+995</option><option>+994</option><option>+998</option><option>+996</option></select></label>
+        <label class="f">Номер телефона<input id="fPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="900 123 45 67" maxlength="20"></label>
+      </div>
+      <label class="f">Ник в Telegram<input id="fTg" type="text" placeholder="@nick" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="33"></label>
+      <label class="chk"><input id="fConsent" type="checkbox"><span>Даю <a href="../consent.html" target="_blank">согласие на обработку персональных данных</a>. <a href="../policy.html" target="_blank">Политика обработки данных</a></span></label>
+      <label class="chk"><input id="fNews" type="checkbox"><span>Хочу получать самые интересные новости Ники, без спама</span></label>
+      <button class="btn" type="submit" id="leadBtn">Получить расчёт в Telegram</button>
+      <p class="formmsg" id="formmsg" role="alert"></p>
+    </form>
+  </section>
+
+  <div class="bar" id="bar"><span>Проект: <b id="bTotal"></b><small id="bSave" style="display:block;font-size:12px"></small></span><a href="#result">Подробнее</a></div>
+
+  <footer><span>@cherednikova.design</span><a href="../policy.html" style="color:inherit">Политика обработки данных</a></footer>
+</div>
+
+<script>
+(function () {
+  // Цены. Ника в надзоре всегда 50 000 ₽ в месяц.
+  var P = { viz: 1000, kp: 400, nika: 50000, adm: 12500, ks: 25000, meb: 3000, minArea: 40 };
+  function rate(a) { return a <= 40 ? 8000 : a <= 100 ? 8000 : a <= 150 ? 7500 : 6500; }
+  function money(n) { return Math.round(n).toLocaleString("ru-RU").replace(/ /g, " ") + " ₽"; }
+  var $ = function (id) { return document.getElementById(id); };
+  // Выбор клиента. Реально действует только то, что разрешено зависимостями (см. eff()).
+  var S = { viz: true, kp: true, meb: false, sup: true, adm: true, ks: true };
+
+  function eff() {
+    var e = { viz: S.viz, kp: S.viz && S.kp, meb: S.meb, sup: S.sup, adm: S.sup && S.adm, ks: S.sup && S.viz && S.ks };
+    return e;
+  }
+  function setSw(id, on, disabled) { var b = $(id); b.setAttribute("aria-checked", on ? "true" : "false"); b.disabled = !!disabled; }
+  function setOpt(id, on, locked) { var o = $(id); o.classList.toggle("off", !on); o.classList.toggle("locked", !!locked); }
+
+  function render() {
+    var raw = parseFloat(String($("area").value).replace(",", "."));
+    var ok = isFinite(raw) && raw >= 20 && raw <= 500;
+    var area = ok ? raw : 60;
+    var e = eff();
+    var base = area <= 40 ? 40 : area; // до 40 м² цена за проект 320 000 ₽ (как за 40 м²)
+    var r = rate(area);
+    var gross = area <= 40 ? 320000 : area * r;
+    var vizCut = e.viz ? 0 : P.viz * base;
+    var kpCut = e.kp ? 0 : P.kp * base;
+    var total = gross - vizCut - kpCut;
+
+    $("areaHint").textContent = ok
+      ? (area <= 40 ? "Проект до 40 м² стоит 320 000 ₽." : "Для вашей площади проект стоит " + money(r) + " за м².")
+      : "Укажите площадь от 20 до 500 м².";
+
+    // Переключатели и блокировки
+    setSw("sViz", e.viz); setOpt("oViz", e.viz);
+    var kpLocked = !S.viz;
+    setSw("sKp", e.kp, kpLocked); setOpt("oKp", e.kp, kpLocked);
+    setSw("sMeb", e.meb); $("mebNote").style.display = e.meb ? "block" : "none";
+    setSw("sSup", e.sup); setOpt("oSup", e.sup);
+    $("supOpts").classList.toggle("hidden", !e.sup);
+    setSw("sAdm", e.adm); setOpt("oAdm", e.adm);
+    var ksLocked = !S.viz;
+    setSw("sKs", e.ks, ksLocked); setOpt("oKs", e.ks, ksLocked);
+    document.querySelectorAll(".lockmsg").forEach(function (n) { n.textContent = ""; });
+    if (kpLocked) document.querySelector("#oKp .lockmsg").textContent = "Сейчас её нельзя включить, потому что комплектация невозможна без визуализации.";
+    if (ksLocked) document.querySelector("#oKs .lockmsg").textContent = "Сейчас её нельзя включить, потому что комплектация невозможна без визуализации.";
+
+    // Подписи с экономией
+    $("pViz").textContent = e.viz ? "Стоит " + money(P.viz * base) + " и уже входит в цену" : "Вы экономите " + money(P.viz * base);
+    var kpAmount = P.kp * base;
+    $("pKp").textContent = e.kp ? "Стоит " + money(kpAmount) + " и уже входит в цену" : "Вы экономите " + money(kpAmount) + (kpLocked ? " (без визуализации комплектации нет)" : "");
+    $("pAdm").textContent = e.adm ? "Стоит " + money(P.adm) + " в месяц на черновой стройке" : "Вы экономите " + money(P.adm) + " в месяц на черновой стройке";
+    $("pKs").textContent = e.ks ? "Стоит " + money(P.ks) + " в месяц на чистовой отделке" : "Вы экономите " + money(P.ks) + " в месяц на чистовой отделке";
+
+    // Итог проекта
+    $("rTotal").textContent = money(total);
+    $("bTotal").textContent = money(total);
+    $("bSave").textContent = (vizCut + kpCut) > 0 ? "Вы экономите " + money(vizCut + kpCut) + " в проекте" : "";
+    $("rPer").textContent = "за " + (ok ? String(area).replace(".", ",") : "60") + " м²" + (area <= 40 ? "" : ", " + money(total / area) + " за м²");
+    var L = '<li><span>Дизайн-проект, ' + (area <= 40 ? "до 40 м²" : money(r) + " × " + String(area).replace(".", ",") + " м²") + '</span><span>' + money(gross) + '</span></li>';
+    if (!e.viz) L += '<li class="minus"><span>Без визуализации</span><span>− ' + money(vizCut) + '</span></li>';
+    if (!e.kp) L += '<li class="minus"><span>Без комплектации</span><span>− ' + money(kpCut) + '</span></li>';
+    $("rLines").innerHTML = L;
+    $("rMeb").style.display = e.meb ? "block" : "none";
+
+    // Надзор
+    $("rSup").classList.toggle("hidden", !e.sup);
+    var draft = P.nika + (e.adm ? P.adm : 0), fin = P.nika + (e.ks ? P.ks : 0);
+    $("rDraft").textContent = money(draft);
+    $("rFin").textContent = money(fin);
+    $("rDraftNote").textContent = e.adm ? "Ника + администратор" : "только Ника";
+    $("rFinNote").textContent = e.ks ? "Ника + комплектатор" : "только Ника";
+
+    // Сумма экономии прямо под переключателем
+    var svt = function (id, t) { document.querySelector("#" + id + " .sv").textContent = t; };
+    svt("oViz", "Вы экономите " + money(vizCut) + (S.kp ? " и ещё " + money(P.kp * base) + " на комплектации в проекте" : "") + (S.sup && S.ks ? (S.kp ? " и " : " и ещё ") + money(P.ks) + " в месяц на комплектаторе в надзоре" : "") + (S.kp || (S.sup && S.ks) ? ". Комплектация невозможна без визуализации, поэтому она отключается." : "."));
+    svt("oKp", "Вы экономите " + money(P.kp * base) + " в проекте.");
+    svt("oAdm", "Вы экономите " + money(P.adm) + " в месяц на черновой стройке.");
+    svt("oKs", "Вы экономите " + money(P.ks) + " в месяц на чистовой отделке.");
+    svt("oSup", "Вы не платите за надзор: это " + money(P.nika + (S.adm ? P.adm : 0)) + " в месяц на черновой стройке и " + money(P.nika + (S.ks && S.viz ? P.ks : 0)) + " в месяц на чистовой.");
+    // Сколько клиент уже сэкономил
+    var save = vizCut + kpCut, saveM = e.sup ? ((e.adm ? 0 : P.adm) + (e.ks ? 0 : P.ks)) : 0;
+    var parts = [];
+    if (save > 0) parts.push(money(save) + " в проекте");
+    if (saveM > 0) parts.push(money(saveM) + " в месяц на надзоре");
+    var sv = $("rSave");
+    if (parts.length) { sv.style.display = "block"; sv.textContent = "Вы экономите " + parts.join(" и ") + ". Всё, что вы убрали, вы берёте на себя, а подробности написаны под каждым переключателем. Если передумаете, включите услугу обратно, и цена пересчитается."; }
+    else sv.style.display = "none";
+  }
+
+  [["sViz", "viz"], ["sKp", "kp"], ["sMeb", "meb"], ["sSup", "sup"], ["sAdm", "adm"], ["sKs", "ks"]].forEach(function (p) {
+    $(p[0]).addEventListener("click", function () { if (this.disabled) return; S[p[1]] = !S[p[1]]; render(); });
+  });
+  $("area").addEventListener("input", render);
+
+  // Форма. Отправка в CRM и бота пока не подключена: после проверки расчёта подключим так же, как в калькуляторе хранения.
+  var BOT = { api: "", user: "cherednikova_design_bot" };
+  $("leadForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var msg = $("formmsg"), name = $("fName").value.trim(), digits = $("fPhone").value.replace(/[^\d ]/g, "").trim(), nick = $("fTg").value.trim().replace(/^@+/, "");
+    var bad = !name ? [$("fName"), "Напишите, как к вам обращаться."]
+      : digits.replace(/ /g, "").length < 7 ? [$("fPhone"), "Проверьте номер телефона."]
+      : !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(nick) ? [$("fTg"), "Ник в Telegram пишется латиницей, например @nika_design."]
+      : !$("fConsent").checked ? [$("fConsent"), "Без согласия на обработку данных заявку отправить не получится."] : null;
+    document.querySelectorAll("#leadForm [aria-invalid]").forEach(function (n) { n.removeAttribute("aria-invalid"); });
+    if (bad) { msg.textContent = bad[1]; bad[0].setAttribute("aria-invalid", "true"); bad[0].focus(); return; }
+    msg.textContent = "";
+    if (!BOT.api) { msg.textContent = "Тестовая версия: отправка заявки ещё не подключена."; return; }
+  });
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (en) { $("bar").classList.toggle("hidden", en[0].isIntersecting); }).observe($("result"));
+  }
+  render();
+})();
+</script>
+</body>
+</html>
