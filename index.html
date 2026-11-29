@@ -140,11 +140,19 @@
   .phone { display:grid; grid-template-columns:110px 1fr; gap:10px; align-items:end; }
   .phone label.f { letter-spacing:.12em; }
   .phone select { font-size:18px !important; }
+  /* Где проще связаться: один вариант из трёх, можно не выбирать */
+  .wayf { margin:0 0 14px; }
+  .way { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-top:8px; }
+  .way button { min-height:48px; padding:10px 6px; font-family:var(--serif); font-size:16px; line-height:1.25; color:var(--ink); background:var(--panel); border:0; border-radius:0; cursor:pointer; touch-action:manipulation; transition:background-color .2s var(--ease), color .2s var(--ease); }
+  .way button:hover { background:#EBEBEB; }
+  .way button[aria-pressed="true"] { background:var(--ink); color:var(--panel); }
+  .fhint { display:block; margin:8px 0 0; font-family:var(--serif); font-size:14px; line-height:1.5; color:var(--muted); }
   .chk { display:flex; gap:12px; align-items:center; margin:12px 0; cursor:pointer; }
   .chk input { width:20px; height:20px; flex:none; margin:0; accent-color:var(--ink); }
   .btn { display:block; width:100%; margin-top:22px; padding:19px 18px; background:var(--ink); color:var(--panel); border:0; border-radius:0; font-family:var(--sans); font-size:11px; line-height:1.5; letter-spacing:.3em; text-transform:uppercase; text-align:center; text-decoration:none; cursor:pointer; transition:background-color .2s var(--ease); }
   .btn:hover { background:#4A4A4A; }
-  .btn:disabled, .btn:disabled:hover { background:var(--line); color:var(--muted); cursor:default; }
+  .btn:disabled, .btn:disabled:hover { background:var(--line); color:var(--muted); cursor:not-allowed; }
+  input[aria-invalid="true"] { border-color:var(--ink) !important; box-shadow:inset 0 0 0 1px var(--ink); }
   .formmsg { min-height:1.6em; margin:12px 0 0; }
   #done p { margin:0 0 6px; }
   .policy { color:var(--muted); }
@@ -228,22 +236,29 @@
 
     <section class="band" id="gate">
       <div class="wrap">
-        <h2 class="stephead">Получить расчёт в Telegram</h2>
+        <h2 class="stephead">Получить расчёт</h2>
         <p id="notYet"></p>
-        <p>Оставьте контакты, и я пришлю этот расчёт в Telegram: схему, таблицу по отделениям и список, что проверить в проекте.</p>
+        <p>Оставьте контакты, и вы получите этот расчёт PDF-файлом: схему, таблицу по отделениям и список, что проверить в проекте. Если вы выберете Telegram, расчёт придёт туда. Если нет, он скачается прямо здесь, на странице.</p>
         <form id="leadForm" novalidate>
           <label class="f">Как к вам обращаться?<input id="fName" type="text" autocomplete="given-name" maxlength="100"></label>
           <div class="phone">
             <label class="f">Код страны<select id="fCc"><option>+7</option><option>+375</option><option>+380</option><option>+374</option><option>+995</option><option>+994</option><option>+998</option><option>+996</option><option>+992</option><option>+993</option><option>+373</option><option>+371</option><option>+372</option><option>+370</option><option>+90</option><option>+49</option></select></label>
             <label class="f">Номер телефона<input id="fPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="900 123 45 67" maxlength="20"></label>
           </div>
-          <label class="f">Ник в Telegram<input id="fTg" type="text" placeholder="@nick" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="33"></label>
+          <div class="wayf">
+            <span class="label" id="wayLbl">Где с вами проще связаться?</span>
+            <div class="way" role="group" aria-labelledby="wayLbl" aria-describedby="wayHint"><button type="button" data-way="Telegram" aria-pressed="false">Telegram</button><button type="button" data-way="Max" aria-pressed="false">Max</button><button type="button" data-way="Почта" aria-pressed="false">Почта</button></div>
+            <p class="fhint" id="wayHint" aria-live="polite"></p>
+          </div>
+          <label class="f hidden" id="lTg">Ник в Telegram, по желанию<input id="fTg" type="text" placeholder="@nick" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="33"></label>
+          <label class="f hidden" id="lEmail">Почта, по желанию<input id="fEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="100" placeholder="name@mail.ru"></label>
           <label class="chk"><input id="fConsent" type="checkbox"><span>Даю <a href="consent.html" target="_blank">согласие на обработку персональных данных</a>. <a href="policy.html" target="_blank">Политика обработки данных</a></span></label>
           <label class="chk"><input id="fNews" type="checkbox"><span>Хочу получать самые интересные новости Ники, без спама</span></label>
-          <button class="btn" type="submit" id="leadBtn">Получить расчёт в Telegram</button>
-          <p class="formmsg" id="formmsg" role="status"></p>
+          <button class="btn" type="submit" id="leadBtn" disabled aria-describedby="btnHint">Получить расчёт</button>
+          <p class="fhint" id="btnHint">Отметьте согласие на обработку персональных данных, и кнопка станет активной.</p>
+          <p class="formmsg" id="formmsg" role="alert"></p>
         </form>
-        <div id="done" class="hidden"></div>
+        <div id="done" class="hidden" role="status"></div>
       </div>
     </section>
 
@@ -1117,38 +1132,78 @@
     var names = { tg: "Telegram-канал", ig: "Instagram: ManyChat", "ig-stories": "Instagram: сториз", "ig-bio": "Instagram: шапка профиля", yt: "YouTube" };
     return names[s] || s || "прямая ссылка";
   }
-  var leadForm = document.getElementById("leadForm"), leadMsg = document.getElementById("formmsg"), leadDone = document.getElementById("done"), pdfUrl = "";
+  var leadForm = document.getElementById("leadForm"), leadMsg = document.getElementById("formmsg"), leadDone = document.getElementById("done"), pdfUrl = "", PDF_NAME = "Расчёт хранения.pdf";
+  function el(id) { return document.getElementById(id); }
+  // Кнопка активна, только когда отмечено согласие на обработку данных и заявка сейчас не отправляется
+  var sending = false;
+  function syncBtn() {
+    var ok = el("fConsent").checked;
+    el("leadBtn").disabled = !ok || sending;
+    el("btnHint").classList.toggle("hidden", ok);
+  }
+  el("fConsent").addEventListener("change", syncBtn);
+  syncBtn();
+  // Где проще связаться: по желанию, второй клик снимает выбор. Поле ника или почты видно только у своего варианта.
+  var WAY = "", WAY_HINT = {
+    "": "Можно не выбирать: расчёт скачается на этой странице.",
+    "Telegram": "Расчёт придёт в Telegram. Если он не откроется, файл можно будет скачать на этой странице.",
+    "Max": "Я напишу вам в Max по номеру телефона. Расчёт скачается на этой странице.",
+    "Почта": "Расчёт скачается на этой странице." };
+  var wayBtns = [].slice.call(document.querySelectorAll(".way button"));
+  function syncWay() {
+    wayBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.way === WAY ? "true" : "false"); });
+    el("lTg").classList.toggle("hidden", WAY !== "Telegram");
+    el("lEmail").classList.toggle("hidden", WAY !== "Почта");
+    el("wayHint").textContent = WAY_HINT[WAY];
+  }
+  wayBtns.forEach(function (b) { b.addEventListener("click", function () { WAY = WAY === b.dataset.way ? "" : b.dataset.way; syncWay(); }); });
+  syncWay();
   function resetLead() {
     leadForm.classList.remove("hidden"); leadDone.classList.add("hidden"); leadDone.innerHTML = "";
-    leadMsg.textContent = ""; document.getElementById("leadBtn").disabled = false;
+    leadMsg.textContent = ""; sending = false; syncBtn();
   }
-  // Одна кнопка: заявка уходит в CRM, и сразу открывается Telegram. Запасные ссылки остаются на странице на случай, если браузер не открыл Telegram сам.
-  function showDone(code) {
+  function download(url) { var a = document.createElement("a"); a.href = url; a.download = PDF_NAME; document.body.appendChild(a); a.click(); a.remove(); }
+  // Если человек выбрал Telegram, открываем бота, иначе скачиваем PDF прямо на странице
+  function showDone(code, withTg) {
     var tgUrl = "https://t.me/" + BOT.user + "?start=" + encodeURIComponent(code);
+    var link = pdfUrl ? '<a href="' + pdfUrl + '" download="' + PDF_NAME + '">Скачать PDF</a>' : "";
     leadForm.classList.add("hidden");
-    leadDone.innerHTML = '<p><b>Заявка принята.</b> Telegram откроется сам. Если нет, <a href="' + tgUrl + '">откройте его здесь</a>.</p>' +
-      (pdfUrl ? '<p class="policy">Нет Telegram? <a href="' + pdfUrl + '" download="Расчёт хранения.pdf">Скачать PDF</a></p>' : "");
+    if (withTg) {
+      leadDone.innerHTML = '<p><b>Заявка принята.</b> Telegram откроется сам. Если нет, <a href="' + tgUrl + '">откройте его здесь</a>.</p>' +
+        (link ? '<p class="policy">Не открывается Telegram? ' + link + '</p>' : "");
+    } else {
+      leadDone.innerHTML = '<p><b>Заявка принята.</b> ' + (link ? 'Расчёт скачивается. Если файл не появился, нажмите «' + link + '».' : 'Но файл с расчётом подготовить не получилось. Измените любой параметр расчёта и отправьте форму ещё раз.') + '</p>';
+    }
     leadDone.classList.remove("hidden");
-    location.href = tgUrl;
+    if (withTg) location.href = tgUrl;
+    else if (pdfUrl) download(pdfUrl);
   }
   leadForm.addEventListener("submit", function (e) {
     e.preventDefault();
-    var el = function (id) { return document.getElementById(id); };
-    var name = el("fName").value.trim(), digits = el("fPhone").value.replace(/[^\d ]/g, "").replace(/\s+/g, " ").trim(), nick = el("fTg").value.trim().replace(/^@+/, "");
+    var name = el("fName").value.trim(), digits = el("fPhone").value.replace(/[^\d ]/g, "").replace(/\s+/g, " ").trim(), withTg = WAY === "Telegram";
+    // Спрятанные поля не отправляем
+    var nick = withTg ? el("fTg").value.trim().replace(/^@+/, "") : "", email = WAY === "Почта" ? el("fEmail").value.trim() : "";
     var bad = !name ? [el("fName"), "Напишите, как к вам обращаться."]
-      : digits.replace(/ /g, "").length < 7 ? [el("fPhone"), "Проверьте номер телефона."]
-      : !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(nick) ? [el("fTg"), "Ник в Telegram пишется латиницей, например @nika_design."]
+      : digits.replace(/ /g, "").length < 7 || digits.replace(/ /g, "").length > 15 ? [el("fPhone"), "Проверьте номер телефона."]
+      : email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? [el("fEmail"), "Проверьте адрес почты, например name@mail.ru."]
+      : nick && !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(nick) ? [el("fTg"), "Ник в Telegram пишется латиницей, например @nika_design. Если ника нет, оставьте поле пустым."]
       : !el("fConsent").checked ? [el("fConsent"), "Без согласия на обработку данных заявку отправить не получится."] : null;
-    if (bad) { leadMsg.textContent = bad[1]; bad[0].focus(); return; }
-    var btn = el("leadBtn"); btn.disabled = true; leadMsg.textContent = "Готовлю расчёт…";
+    document.querySelectorAll("#leadForm [aria-invalid]").forEach(function (n) { n.removeAttribute("aria-invalid"); });
+    if (bad) { leadMsg.textContent = bad[1]; bad[0].setAttribute("aria-invalid", "true"); bad[0].focus(); return; }
+    sending = true; syncBtn(); leadMsg.textContent = "Готовлю расчёт…";
     makePdf().catch(function () { return null; }).then(function (pdf) {
-      leadMsg.textContent = "Отправляю и открываю Telegram…";
+      leadMsg.textContent = withTg ? "Отправляю и открываю Telegram…" : "Отправляю…";
       return fetch(BOT.api, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({
-        name: name, phone: el("fCc").value + " " + digits, tg: "@" + nick, consent: true, news: el("fNews").checked,
+        name: name, phone: el("fCc").value + " " + digits, email: email, contact: WAY, tg: nick ? "@" + nick : "", consent: true, news: el("fNews").checked,
         calc: LAST, source: source(), pdf: pdf ? pdf.base64 : null }) })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function (d) { pdfUrl = pdf ? pdf.url : ""; showDone(d.code); });
-    }).catch(function () { btn.disabled = false; leadMsg.textContent = "Не получилось отправить. Попробуйте ещё раз."; });
+        .then(function (r) { if (!r.ok) { var er = new Error(r.status); er.status = r.status; throw er; } return r.json(); })
+        .then(function (d) { pdfUrl = pdf ? pdf.url : ""; leadMsg.textContent = ""; showDone(d.code, withTg); });
+    }).catch(function (err) {
+      sending = false; syncBtn();
+      leadMsg.innerHTML = err && err.status === 400
+        ? "Не получилось отправить. Проверьте номер телефона и ник в Telegram: возможно, в них опечатка. Если ника нет, оставьте поле пустым."
+        : 'Не получилось отправить. Попробуйте ещё раз или напишите Нике в Telegram: <a href="https://t.me/NikaCage">@NikaCage</a>.';
+    });
   });
 
   // Режим для тех, кто пришёл из анкеты (?anketa=1): контакты они уже оставили, поэтому вместо формы одна кнопка скачивания PDF.
