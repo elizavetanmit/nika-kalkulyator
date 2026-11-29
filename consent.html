@@ -4,34 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Согласие на обработку данных</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --ink: #2E3222; --ink-soft: #6b6e62; --blue: #1D4870; --terra: #765231; --white: #FFFFFF; --line: #e4e2dd; }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--white); color: var(--ink); font-family: "Montserrat", system-ui, sans-serif; font-weight: 300; font-size: 15.5px; line-height: 1.6; }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
-  .frame { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); padding-bottom: 10px; border-bottom: 2px solid var(--blue); margin-bottom: 28px; }
-  .frame a { color: var(--blue); text-decoration: none; }
-  h1 { font-family: "Oswald", sans-serif; font-weight: 600; text-transform: uppercase; font-size: clamp(28px, 7vw, 40px); line-height: 1.1; margin: 0 0 12px; }
-  .dots { display: flex; gap: 6px; margin: 0 0 14px; }
-  .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--blue); display: block; }
-  .ed { color: var(--ink-soft); font-size: 13.5px; margin: 0 0 28px; }
-  p, li { margin: 0 0 10px; }
-  ol { padding-left: 22px; }
-  b { font-weight: 600; }
-  a { color: var(--blue); }
-  mark.todo { background: #f3e6da; color: var(--terra); font-weight: 600; padding: 0 4px; border-radius: 4px; }
-  footer { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--ink-soft); margin-top: 36px; padding-top: 10px; border-top: 2px solid var(--blue); }
+  @font-face { font-family:"Playfair Display"; font-style:normal; font-weight:400; font-display:swap; src:url("fonts/PlayfairDisplay-Regular.woff") format("woff"); }
+  :root { --page:#F5F5F5; --panel:#FFFFFF; --ink:#252525; --muted:#6B6B6B; --line:#E4E4E4; --serif:'Playfair Display', Georgia, serif; --sans:Arial, Helvetica, sans-serif; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--page); color:var(--ink); font-family:var(--serif); font-size:16px; line-height:1.65; font-variant-numeric:lining-nums; }
+  ::selection { background:var(--ink); color:var(--panel); }
+  a { color:var(--ink); text-decoration-thickness:1px; text-underline-offset:3px; }
+  a:hover { color:var(--muted); }
+  .doc { max-width:760px; margin:0 auto; padding:28px 16px 56px; }
+  @media (min-width:760px) { .doc { padding:56px 56px 72px; } }
+  .top, footer { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-family:var(--sans); text-transform:uppercase; letter-spacing:.3em; font-size:11px; color:var(--muted); }
+  .top a, footer a { color:var(--muted); text-decoration:none; }
+  .top { margin-bottom:40px; }
+  .sheet { background:var(--panel); padding:28px 20px; }
+  @media (min-width:760px) { .sheet { padding:44px 48px; } }
+  h1 { font-weight:400; text-transform:uppercase; line-height:1.2; letter-spacing:.01em; font-size:clamp(24px,5.6vw,30px); margin:0 0 12px; text-wrap:balance; }
+  .ed { font-family:var(--sans); text-transform:uppercase; letter-spacing:.3em; font-size:11px; color:var(--muted); margin:0 0 28px; }
+  p, li { margin:0 0 12px; max-width:68ch; }
+  ol { padding-left:22px; margin:0 0 16px; }
+  b { font-weight:400; text-transform:uppercase; letter-spacing:.04em; }
+  footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line); }
+  mark.todo { background:var(--line); color:var(--ink); padding:0 4px; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="frame"><a href="index.html">← Калькулятор хранения</a><span>Ника Чередникова</span></div>
+<div class="doc">
+  <div class="top"><a href="index.html">← Калькулятор хранения</a><span>Ника Чередникова</span></div>
+  <div class="sheet">
   <h1>Согласие на обработку персональных данных</h1>
-  <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <p class="ed">Редакция от 23 октября 2026 года</p>
 
   <p>Отмечая в форме заявки калькулятора хранения поле «Даю согласие на обработку персональных данных» и отправляя заявку, я свободно, своей волей и в своём интересе даю согласие на обработку моих персональных данных на следующих условиях, в соответствии со статьёй 9 Федерального закона от 27.07.2006 № 152-ФЗ «О персональных данных».</p>
@@ -47,7 +49,7 @@
   </ol>
 
   <p>Подробнее о том, как Оператор обрабатывает и защищает данные: <a href="policy.html">Политика обработки персональных данных</a>.</p>
-
+  </div>
   <footer><span>@cherednikova.design</span><a href="policy.html">Политика обработки данных</a></footer>
 </div>
 </body>

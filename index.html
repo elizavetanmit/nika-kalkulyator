@@ -5,191 +5,263 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Калькулятор хранения</title>
 <meta name="description" content="Посчитайте шкаф в прихожую, спальню, гардеробную, детскую, кухню или хозблок по ГОСТ 13025.1-85 и справочнику Нойферта.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+  /* Шрифт лежит рядом со страницей: запрос к Google Fonts на мобильном интернете в России может висеть и задерживать показ страницы */
+  @font-face { font-family:"Playfair Display"; font-style:normal; font-weight:400; font-display:swap; src:url("fonts/PlayfairDisplay-Regular.woff") format("woff"); }
+  /* Стиль сайта nikacherednikova.ru, тот же, что у калькулятора стоимости дизайн-проекта: серый фон, белые панели,
+     Playfair Display для всего текста, Arial заглавными с разрядкой 0,3em для меню и меток, без цвета и скруглений. */
   :root {
-    --ink: #2E3222;
-    --ink-soft: #6b6e62;
-    --blue: #1D4870;
-    --terra: #765231;
-    --paper: #F1F0EE;
-    --white: #FFFFFF;
-    --line: #e4e2dd;
+    --page:#F5F5F5; --panel:#FFFFFF; --ink:#252525; --muted:#6B6B6B; --line:#E4E4E4;
+    --serif:'Playfair Display', Georgia, serif;
+    --sans:Arial, Helvetica, sans-serif;
+    --ease:cubic-bezier(.16,1,.3,1);
   }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--white); color: var(--ink); font-family: "Montserrat", system-ui, sans-serif; font-weight: 300; font-size: 16px; line-height: 1.5; }
-  .wrap { max-width: 680px; margin: 0 auto; padding: 24px 16px 64px; }
-  .frame { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); padding-bottom: 10px; border-bottom: 2px solid var(--blue); margin-bottom: 28px; }
-  h1, h2, h3, .verdict, .big { font-family: "Oswald", sans-serif; font-weight: 600; letter-spacing: .005em; }
-  h1 { font-size: clamp(34px, 9vw, 52px); line-height: 1.05; margin: 0 0 14px; text-transform: uppercase; }
-  h1 .acc { color: var(--blue); }
-  .dots { display: flex; gap: 6px; margin: 0 0 18px; }
-  .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--blue); display: block; }
-  .lead { margin: 0 0 32px; font-size: 16px; }
-  section.step { margin: 0 0 34px; }
-  .stephead { display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 14px; }
-  .num { font-family: "Oswald", sans-serif; font-weight: 500; color: var(--blue); font-size: 22px; }
-  h2 { font-size: 22px; margin: 0; text-transform: uppercase; }
-  .hint { font-size: 14px; color: var(--ink-soft); margin: 0 0 14px; }
-  .types { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .types .type:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  @media (min-width: 560px) { .types { grid-template-columns: repeat(3, 1fr); } .types .type:last-child:nth-child(odd) { grid-column: auto; } }
-  .type { text-align: left; background: var(--white); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 12px 14px; cursor: pointer; font: inherit; color: var(--ink); }
-  .type svg { display: block; width: 44px; height: 44px; margin-bottom: 8px; }
-  .type b { display: block; font-family: "Oswald", sans-serif; font-weight: 500; font-size: 17px; text-transform: uppercase; line-height: 1.15; }
-  .type span { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; line-height: 1.35; }
-  .type[aria-pressed="true"] { border-color: var(--blue); background: var(--blue); color: var(--white); }
-  .type[aria-pressed="true"] span { color: #d9e2ec; }
-  .type[aria-pressed="true"] svg * { stroke: var(--white); }
-  .type:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, .btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .fields.two { grid-template-columns: repeat(2, 1fr); }
-  label.f { display: block; font-size: 12.5px; color: var(--ink-soft); }
-  label.f input, label.f select { display: block; width: 100%; margin-top: 4px; padding: 11px 10px; font: inherit; font-weight: 600; font-size: 17px; color: var(--ink); background: var(--white); border: 1.5px solid var(--line); border-radius: 10px; }
-  label.f select { font-size: 15px; }
-  .unit { font-size: 12px; color: var(--ink-soft); margin-top: 8px; }
-  .seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
-  .seg button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--white); color: var(--ink); cursor: pointer; }
-  .seg button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--white); }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
-  .row:first-child { border-top: 0; }
-  .row .name { font-size: 15px; font-weight: 400; }
-  .row .name small { display: block; color: var(--ink-soft); font-size: 12.5px; font-weight: 300; }
-  .stepper { display: flex; align-items: center; gap: 4px; flex: none; }
-  .stepper button { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--white); font: inherit; font-size: 20px; line-height: 1; color: var(--blue); cursor: pointer; }
-  .stepper input { width: 56px; padding: 6px 2px; text-align: center; font: inherit; font-weight: 600; font-size: 17px; color: var(--ink); background: var(--white); border: 1.5px solid var(--line); border-radius: 10px; -moz-appearance: textfield; }
-  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .check { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; font-weight: 400; cursor: pointer; }
-  .check:first-child { border-top: 0; }
-  .check input { width: 20px; height: 20px; accent-color: var(--blue); margin-top: 2px; flex: none; }
-  .check small { display: block; color: var(--ink-soft); font-size: 12.5px; font-weight: 300; }
-  .hidden { display: none !important; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; scroll-padding-top:16px; scroll-padding-bottom:80px; scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+  body { margin:0; background:var(--page); color:var(--ink); font-family:var(--serif); font-size:16px; line-height:1.6; padding-bottom:110px; font-variant-numeric:lining-nums; caret-color:var(--ink); }
+  ::selection { background:var(--ink); color:var(--panel); }
+  a { color:var(--ink); text-decoration-thickness:1px; text-underline-offset:3px; transition:color .2s var(--ease); }
+  a:hover { color:var(--muted); }
+  b { font-weight:400; }
+  .label, label.f, .side-nav nav a, footer { font-family:var(--sans); text-transform:uppercase; letter-spacing:.3em; }
 
-  .result { border-top: 2px solid var(--blue); padding-top: 18px; }
-  .verdict { font-size: clamp(26px, 7vw, 36px); line-height: 1.1; margin: 0 0 8px; text-transform: uppercase; }
-  .verdict.bad { color: var(--terra); }
-  .verdict.good { color: var(--blue); }
-  .sub { margin: 0 0 14px; }
-  .scheme { width: 100%; height: auto; display: block; margin: 10px 0 6px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--ink-soft); margin-bottom: 14px; }
-  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
-  td { padding: 9px 0; border-top: 1px solid var(--line); vertical-align: top; font-weight: 400; }
-  td.n { text-align: right; font-weight: 600; white-space: nowrap; padding-left: 12px; }
-  td small { display: block; color: var(--ink-soft); font-size: 12.5px; font-weight: 300; }
-  tr.total td { border-top: 2px solid var(--ink); font-weight: 600; }
-  tr.head td { border-top: 0; padding-top: 20px; font-family: "Oswald", sans-serif; font-weight: 500; text-transform: uppercase; color: var(--blue); }
-  h3 { font-size: 18px; margin: 26px 0 8px; text-transform: uppercase; }
-  ul.checks { list-style: none; padding: 0; margin: 0; }
-  ul.sizes { list-style: none; padding: 0; margin: 0; }
-  ul.sizes li { padding: 8px 0; font-size: 14.5px; border-top: 1px solid var(--line); }
-  ul.checks li { position: relative; padding: 8px 0 8px 28px; font-size: 14.5px; border-top: 1px solid var(--line); }
-  ul.checks li::before { position: absolute; left: 4px; top: 8px; font-weight: 600; }
-  ul.checks li.ok::before { content: "✓"; color: var(--blue); }
-  ul.checks li.warn::before { content: "!"; color: var(--terra); left: 9px; }
+  /* Белая колонка с именем, как на сайте */
+  .side-nav { background:var(--panel); padding:28px 16px 24px; }
+  .brand { display:flex; flex-direction:column; gap:20px; font-size:22px; line-height:1.25; text-decoration:none; }
+  .side-nav nav { display:none; }
+  .side-nav nav a { font-size:11px; text-decoration:none; }
+  /* Пока не выбрано, что проектируем, следующих шагов на странице нет */
+  body:has(#work.hidden) .side-nav nav a:not(:first-child), body:has(#peopleStep.hidden) .side-nav nav a[href="#peopleStep"] { display:none; }
+  @media (min-width:1000px) {
+    .side-nav { position:fixed; top:0; left:0; bottom:0; width:250px; padding:44px 40px 40px; display:flex; flex-direction:column; }
+    .side-nav nav { display:flex; flex-direction:column; gap:16px; margin-top:80px; }
+    main { margin-left:250px; }
+  }
+  .sum-panel { display:none; }
+  #work { display:contents; }
+  @media (min-width:1200px) {
+    /* Колонка шагов и итог рядом: итог прилипает при прокрутке */
+    main { display:grid; grid-template-columns:minmax(0,760px) 270px; column-gap:40px; align-items:start; justify-content:start; padding:0 56px; }
+    main .band { grid-column:1; padding-left:0; padding-right:0; }
+    .sum-panel { grid-column:2; grid-row:1 / span 8; display:flex; flex-direction:column; gap:6px; position:sticky; top:44px; margin-top:64px; background:var(--panel); padding:24px; }
+    .sum-panel b { font-size:32px; line-height:1.15; font-variant-numeric:lining-nums tabular-nums; }
+    .sum-panel small { color:var(--muted); font-size:15px; }
+    .sum-panel a { margin-top:12px; font-family:var(--sans); font-size:11px; letter-spacing:.3em; text-transform:uppercase; }
+    .bar { display:none !important; }
+  }
 
-  .next { background: var(--blue); color: var(--white); border-radius: 14px; padding: 22px 18px; margin-top: 30px; }
-  .next h2 { color: var(--white); margin-bottom: 10px; }
-  .next p, .next li { color: #e3eaf1; font-size: 15px; }
-  .next ul { padding-left: 20px; margin: 8px 0 14px; }
-  #lead { margin-top: 18px; }
-  .next form { display: grid; gap: 12px; margin-top: 16px; }
-  .next label.f { color: #d3dde8; }
-  .next label.f input, .next label.f select { border-color: transparent; }
-  .next .phone { display: grid; grid-template-columns: 112px 1fr; gap: 10px; }
-  .chk { display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; line-height: 1.4; color: #e3eaf1; cursor: pointer; }
-  .chk input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; accent-color: var(--white); }
-  .chk a { color: var(--white); }
-  .next form .btn { margin-top: 4px; }
-  #done p { margin: 0 0 4px; }
-  .policy a { color: var(--white); }
-  .policy { font-size: 12.5px; color: #d3dde8; margin: 8px 0 0; }
-  .formmsg { font-size: 14px; color: var(--white); min-height: 1em; margin: 10px 0 0; }
-  button.btn { width: 100%; border: 0; cursor: pointer; }
-  button.btn[disabled] { opacity: .6; cursor: default; }
-  .btn { display: block; text-align: center; text-decoration: none; background: var(--white); color: var(--blue); font-family: "Oswald", sans-serif; font-weight: 500; font-size: 18px; text-transform: uppercase; letter-spacing: .02em; padding: 14px 16px; border-radius: 12px; margin-top: 16px; }
-  .sources { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 10px; }
-  .sources ul { padding-left: 18px; font-size: 14px; }
-  .sources li { margin: 6px 0; }
-  .note { font-size: 13px; color: var(--ink-soft); }
-  footer { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-soft); margin-top: 28px; padding-top: 10px; border-top: 2px solid var(--blue); }
+  .band { padding:44px 16px 4px; }
+  @media (min-width:760px) { .band { padding:64px 56px 4px; } }
+  .wrap { max-width:760px; }
+  h1, h2, h3 { font-weight:400; text-transform:uppercase; line-height:1.2; letter-spacing:.01em; text-wrap:balance; }
+  h1 { font-size:clamp(26px,6.4vw,34px); margin:0 0 18px; }
+  .lead { margin:0 0 8px; max-width:62ch; }
+  h2.stephead { font-size:22px; margin:0 0 22px; display:flex; gap:16px; align-items:baseline; }
+  h2.stephead .n { font-family:var(--sans); font-size:11px; letter-spacing:.3em; color:var(--muted); }
+  h3 { font-size:18px; margin:44px 0 14px; }
+  .hint { color:var(--muted); margin:0 0 22px; max-width:62ch; }
+  .label { font-size:11px; color:var(--muted); }
+
+  /* Выбор, что проектируем: белые панели, выбранная чёрная */
+  .types { display:grid; gap:2px; }
+  .type { display:flex; align-items:center; gap:18px; text-align:left; background:var(--panel); border:0; border-radius:0; padding:18px 22px; cursor:pointer; font:inherit; color:var(--ink); touch-action:manipulation; transition:background-color .2s var(--ease), color .2s var(--ease); }
+  .type svg { display:block; width:44px; height:44px; flex:none; }
+  .type b { display:block; font-size:18px; text-transform:uppercase; line-height:1.3; letter-spacing:.01em; }
+  .type .tx > span { display:block; font-family:var(--sans); font-size:12px; line-height:1.45; color:var(--muted); margin-top:4px; }
+  .type:hover { background:#EBEBEB; }
+  .type[aria-pressed="true"] { background:var(--ink); color:var(--panel); }
+  .type[aria-pressed="true"] .tx > span { color:#D0D0D0; }
+  @media (min-width:640px) { .types { grid-template-columns:repeat(3,1fr); } .type { flex-direction:column; align-items:flex-start; padding:22px; } }
+
+  .fields { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .fields.two { grid-template-columns:repeat(2,1fr); gap:18px 10px; }
+  label.f { display:block; font-size:11px; color:var(--muted); min-width:0; }
+  .fields label.f { display:flex; flex-direction:column; justify-content:flex-end; line-height:1.4; }
+  @media (max-width:559px) { .fields label.f { letter-spacing:.12em; } }
+  label.f input, label.f select { display:block; width:100%; margin-top:8px; padding:12px 14px; font-family:var(--serif); font-size:18px; line-height:1.4; font-variant-numeric:lining-nums tabular-nums; letter-spacing:0; text-transform:none; color:var(--ink); background-color:var(--panel); border:1px solid var(--line); border-radius:0; -webkit-appearance:none; appearance:none; transition:border-color .2s var(--ease); }
+  label.f select { font-size:16px; padding-right:32px; text-overflow:ellipsis; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23252525'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 13px center; }
+  label.f input:focus, label.f select:focus { outline:none; border-color:var(--ink); }
+  @media (max-width:559px) { #items .fields.two { grid-template-columns:1fr; } }
+  .unit { color:var(--muted); margin:12px 0 0; }
+
+  /* Строки со счётчиками */
+  .row { display:flex; align-items:center; justify-content:space-between; gap:14px; background:var(--panel); padding:14px 16px; margin:0 0 2px; }
+  @media (min-width:560px) { .row { padding:14px 22px; } }
+  .row .name { font-size:17px; line-height:1.35; min-width:0; }
+  .row .name small { display:block; font-family:var(--sans); font-size:12px; line-height:1.4; color:var(--muted); margin-top:3px; }
+  .stepper { display:flex; align-items:center; gap:2px; flex:none; }
+  .stepper button { width:42px; height:42px; border:0; border-radius:0; background:var(--page); font-family:var(--sans); font-size:18px; line-height:1; color:var(--ink); cursor:pointer; touch-action:manipulation; transition:background-color .2s var(--ease), color .2s var(--ease); }
+  .stepper button:hover { background:#EBEBEB; }
+  .stepper button:active { background:var(--ink); color:var(--panel); }
+  .stepper input { width:54px; height:42px; padding:0 2px; text-align:center; font-family:var(--serif); font-size:18px; font-variant-numeric:lining-nums tabular-nums; color:var(--ink); background:var(--panel); border:0; border-radius:0; -moz-appearance:textfield; appearance:textfield; }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+
+  /* Итог */
+  .verdict { font-size:clamp(28px,7.2vw,40px); line-height:1.15; margin:0 0 8px; text-wrap:balance; font-variant-numeric:lining-nums tabular-nums; }
+  .sub { color:var(--muted); margin:0 0 24px; max-width:62ch; }
+  .panel { background:var(--panel); padding:16px; }
+  @media (min-width:560px) { .panel { padding:22px; } }
+  .scheme { width:100%; height:auto; display:block; margin:0 0 14px; }
+  @media (max-width:559px) { .panel .scheme { width:calc(100% + 16px); margin-left:-8px; margin-right:-8px; } }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 16px; font-family:var(--sans); font-size:12px; color:var(--muted); margin-top:10px; }
+  .legend i { display:inline-block; width:12px; height:12px; vertical-align:-2px; margin-right:6px; }
+  .note { color:var(--muted); margin:14px 0 0; max-width:62ch; }
+  #result table { width:100%; border-collapse:collapse; background:var(--panel); margin-top:24px; }
+  td { padding:12px 16px; border-top:1px solid var(--line); vertical-align:top; line-height:1.45; }
+  td.n { text-align:right; white-space:nowrap; padding-left:0; font-variant-numeric:lining-nums tabular-nums; }
+  @media (min-width:560px) { td { padding-left:22px; padding-right:22px; } }
+  td small { display:block; font-family:var(--sans); font-size:12px; color:var(--muted); margin-top:3px; }
+  tr:first-child td { border-top:0; }
+  tr.total td { border-top:1px solid var(--ink); text-transform:uppercase; }
+  tr.head td { padding-top:16px; padding-bottom:14px; font-family:var(--sans); font-size:11px; text-transform:uppercase; letter-spacing:.3em; }
+  tr.head + tr td, tr.head:not(:first-child) td { border-top:1px solid var(--ink); }
+  ul.checks, ul.sizes { list-style:none; padding:4px 16px; margin:0; background:var(--panel); }
+  @media (min-width:560px) { ul.checks, ul.sizes { padding:4px 22px; } }
+  ul.checks li, ul.sizes li { padding:12px 0; border-top:1px solid var(--line); line-height:1.5; }
+  ul.checks li:first-child, ul.sizes li:first-child { border-top:0; }
+  ul.checks li { position:relative; padding-left:30px; }
+  ul.checks li::before { position:absolute; left:2px; top:12px; font-family:var(--sans); }
+  ul.checks li.ok::before { content:"✓"; }
+  ul.checks li.warn::before { content:"!"; left:6px; font-weight:700; }
+  ul.sizes b { text-transform:uppercase; letter-spacing:.03em; font-size:.92em; }
+
+  .unseen p { margin:0 0 12px; max-width:62ch; }
+  .unseen p:last-child { margin-bottom:0; }
+  .unseen ul { padding-left:20px; margin:0 0 14px; max-width:62ch; }
+  .unseen li { margin:0 0 6px; }
+  .sources ul { padding-left:20px; margin:0; color:var(--muted); font-size:15px; max-width:68ch; }
+  .sources li { margin:6px 0; }
+
+  /* Форма */
+  #gate p { max-width:62ch; }
+  form { margin-top:24px; }
+  form > label.f, form .phone { margin:0 0 14px; }
+  .phone { display:grid; grid-template-columns:110px 1fr; gap:10px; align-items:end; }
+  .phone label.f { letter-spacing:.12em; }
+  .phone select { font-size:18px !important; }
+  .chk { display:flex; gap:12px; align-items:center; margin:12px 0; cursor:pointer; }
+  .chk input { width:20px; height:20px; flex:none; margin:0; accent-color:var(--ink); }
+  .btn { display:block; width:100%; margin-top:22px; padding:19px 18px; background:var(--ink); color:var(--panel); border:0; border-radius:0; font-family:var(--sans); font-size:11px; line-height:1.5; letter-spacing:.3em; text-transform:uppercase; text-align:center; text-decoration:none; cursor:pointer; transition:background-color .2s var(--ease); }
+  .btn:hover { background:#4A4A4A; }
+  .btn:disabled, .btn:disabled:hover { background:var(--line); color:var(--muted); cursor:default; }
+  .formmsg { min-height:1.6em; margin:12px 0 0; }
+  #done p { margin:0 0 6px; }
+  .policy { color:var(--muted); }
+
+  /* Итог внизу экрана на узких экранах */
+  .bar { position:fixed; left:0; right:0; bottom:0; z-index:5; background:var(--panel); color:var(--ink); padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); display:flex; justify-content:space-between; align-items:center; gap:12px; box-shadow:0 -4px 16px rgba(37,37,37,.08); }
+  .bar > span { display:flex; flex-direction:column; min-width:0; }
+  .bar .label { letter-spacing:.2em; }
+  .bar b { font-size:24px; line-height:1.2; font-variant-numeric:lining-nums tabular-nums; }
+  .bar small { color:var(--muted); font-size:13px; }
+  .bar a { font-family:var(--sans); font-size:11px; letter-spacing:.2em; text-transform:uppercase; white-space:nowrap; }
+  @media (min-width:1000px) { .bar { left:250px; padding-left:56px; padding-right:56px; } }
+  footer { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:11px; color:var(--muted); padding-top:16px; border-top:1px solid var(--line); }
+  footer a { color:var(--muted); }
+  .foot { padding-bottom:40px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline:1px solid var(--ink); outline-offset:3px; }
+  .hidden { display:none !important; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="frame"><span>Ника Чередникова</span><span>Калькулятор хранения</span></div>
-  <h1>Сколько мебели <span class="acc">вам нужно</span>?</h1>
-  <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <p class="lead">Выберите, что проектируете, впишите размеры места и посчитайте вещи. Я переведу их в миллиметры штанги, полок и модулей.</p>
-
-  <section class="step">
-    <div class="stephead"><span class="num">01</span><h2>Что проектируем</h2></div>
-    <div class="types" id="types"></div>
+<aside class="side-nav">
+  <a class="brand" href="https://nikacherednikova.ru/"><span>Ника<br>Чередникова</span><span>Дизайнер<br>интерьера</span></a>
+  <nav aria-label="Шаги расчёта"><a href="#s-type">Что проектируем</a><a href="#s-place">Место</a><a href="#peopleStep">Кто пользуется</a><a href="#s-items" id="navItems">Что будет храниться</a><a href="#s-result">Расчёт</a><a href="#gate">Получить расчёт</a></nav>
+</aside>
+<main>
+  <section class="band" id="s-type">
+    <div class="wrap">
+      <h1>Сколько мебели вам нужно?</h1>
+      <p class="lead">Выберите, что проектируете, впишите размеры места и посчитайте вещи. Я переведу их в миллиметры штанги, полок и модулей.</p>
+      <h2 class="stephead" style="margin-top:36px"><span class="n">1</span>Что проектируем</h2>
+      <div class="types" id="types"></div>
+    </div>
   </section>
 
   <div id="work" class="hidden">
-    <section class="step">
-      <div class="stephead"><span class="num">02</span><h2 id="placeTitle">Место</h2></div>
-      <p class="hint" id="placeHint"></p>
-      <div id="placeExtra"></div>
-      <div id="place" class="fields"></div>
-      <p class="unit">Все размеры в миллиметрах.</p>
+    <aside class="sum-panel" aria-label="Сколько нужно мебели"><span class="label">Нужно по нормам</span><b id="sNeed"></b><small id="sFit"></small><a href="#s-result">Подробнее</a></aside>
+
+    <section class="band" id="s-place">
+      <div class="wrap">
+        <h2 class="stephead"><span class="n">2</span><span id="placeTitle">Место</span></h2>
+        <p class="hint" id="placeHint"></p>
+        <div id="placeExtra"></div>
+        <div id="place" class="fields"></div>
+        <p class="unit">Все размеры в миллиметрах.</p>
+      </div>
     </section>
 
-    <section class="step" id="peopleStep">
-      <div class="stephead"><span class="num">03</span><h2>Кто пользуется</h2></div>
-      <p class="hint">По составу семьи я подставлю примерный набор вещей. Дальше его можно поправить.</p>
-      <div id="people"></div>
+    <section class="band" id="peopleStep">
+      <div class="wrap">
+        <h2 class="stephead"><span class="n">3</span>Кто пользуется</h2>
+        <p class="hint">По составу семьи я подставлю примерный набор вещей. Дальше его можно поправить.</p>
+        <div id="people"></div>
+      </div>
     </section>
 
-    <section class="step">
-      <div class="stephead"><span class="num" id="itemsNum">04</span><h2 id="itemsTitle">Что будет храниться</h2></div>
-      <p class="hint" id="itemsHint">Цифры стоят примерные. Поправьте те, что знаете точно.</p>
-      <div id="items"></div>
+    <section class="band" id="s-items">
+      <div class="wrap">
+        <h2 class="stephead"><span class="n" id="itemsNum">4</span><span id="itemsTitle">Что будет храниться</span></h2>
+        <p class="hint" id="itemsHint">Цифры стоят примерные. Поправьте те, что знаете точно.</p>
+        <div id="items"></div>
+      </div>
     </section>
 
-    <section class="result" id="result" aria-live="polite"></section>
-
-    <section class="next" id="after">
-      <h2>Что калькулятор не увидит</h2>
-      <p id="unseenIntro"></p>
-      <ul id="unseen"></ul>
-      <p>Такие мелочи лучше обсудить со специалистом до того, как заказывать мебель. Можем сделать это с вами на созвоне.</p>
+    <section class="band" id="s-result">
+      <div class="wrap">
+        <h2 class="stephead">Ваш расчёт</h2>
+        <div id="result" aria-live="polite"></div>
+      </div>
     </section>
 
-    <section class="next" id="gate">
-      <h2>Получить расчёт в Telegram</h2>
-      <p id="notYet"></p>
-      <p>Оставьте контакты, и я пришлю этот расчёт в Telegram: схему, таблицу по отделениям и список, что проверить в проекте.</p>
-      <form id="leadForm" novalidate>
-        <label class="f">Как к вам обращаться?<input id="fName" type="text" autocomplete="given-name" maxlength="100"></label>
-        <div class="phone">
-          <label class="f">Код страны<select id="fCc"><option>+7</option><option>+375</option><option>+380</option><option>+374</option><option>+995</option><option>+994</option><option>+998</option><option>+996</option><option>+992</option><option>+993</option><option>+373</option><option>+371</option><option>+372</option><option>+370</option><option>+90</option><option>+49</option></select></label>
-          <label class="f">Номер телефона<input id="fPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="900 123 45 67" maxlength="20"></label>
+    <section class="band" id="after">
+      <div class="wrap">
+        <h2 class="stephead">Что калькулятор не увидит</h2>
+        <div class="panel unseen">
+          <p id="unseenIntro"></p>
+          <ul id="unseen"></ul>
+          <p>Такие мелочи лучше обсудить со специалистом до того, как заказывать мебель. Можем сделать это с вами на созвоне.</p>
         </div>
-        <label class="f">Ник в Telegram<input id="fTg" type="text" placeholder="@nick" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="33"></label>
-        <label class="chk"><input id="fConsent" type="checkbox"><span>Даю <a href="consent.html" target="_blank">согласие на обработку персональных данных</a>. <a href="policy.html" target="_blank">Политика обработки данных</a></span></label>
-        <label class="chk"><input id="fNews" type="checkbox"><span>Хочу получать самые интересные новости Ники, без спама</span></label>
-        <button class="btn" type="submit" id="leadBtn">Получить расчёт в Telegram</button>
-        <p class="formmsg" id="formmsg" role="status"></p>
-      </form>
-      <div id="done" class="hidden"></div>
+      </div>
     </section>
 
-    <section class="sources">
-      <h3>Источники</h3>
-      <ul>
-        <li>ГОСТ 13025.1-85 «Мебель бытовая. Функциональные размеры отделений для хранения».</li>
-        <li>Нойферт П., Нефф Л. «Проектирование и строительство. Дом, квартира, сад». 2005.</li>
-      </ul>
+    <section class="band" id="gate">
+      <div class="wrap">
+        <h2 class="stephead">Получить расчёт в Telegram</h2>
+        <p id="notYet"></p>
+        <p>Оставьте контакты, и я пришлю этот расчёт в Telegram: схему, таблицу по отделениям и список, что проверить в проекте.</p>
+        <form id="leadForm" novalidate>
+          <label class="f">Как к вам обращаться?<input id="fName" type="text" autocomplete="given-name" maxlength="100"></label>
+          <div class="phone">
+            <label class="f">Код страны<select id="fCc"><option>+7</option><option>+375</option><option>+380</option><option>+374</option><option>+995</option><option>+994</option><option>+998</option><option>+996</option><option>+992</option><option>+993</option><option>+373</option><option>+371</option><option>+372</option><option>+370</option><option>+90</option><option>+49</option></select></label>
+            <label class="f">Номер телефона<input id="fPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="900 123 45 67" maxlength="20"></label>
+          </div>
+          <label class="f">Ник в Telegram<input id="fTg" type="text" placeholder="@nick" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="33"></label>
+          <label class="chk"><input id="fConsent" type="checkbox"><span>Даю <a href="consent.html" target="_blank">согласие на обработку персональных данных</a>. <a href="policy.html" target="_blank">Политика обработки данных</a></span></label>
+          <label class="chk"><input id="fNews" type="checkbox"><span>Хочу получать самые интересные новости Ники, без спама</span></label>
+          <button class="btn" type="submit" id="leadBtn">Получить расчёт в Telegram</button>
+          <p class="formmsg" id="formmsg" role="status"></p>
+        </form>
+        <div id="done" class="hidden"></div>
+      </div>
     </section>
+
+    <section class="band sources">
+      <div class="wrap">
+        <h3 style="margin-top:0">Источники</h3>
+        <ul>
+          <li>ГОСТ 13025.1-85 «Мебель бытовая. Функциональные размеры отделений для хранения».</li>
+          <li>Нойферт П., Нефф Л. «Проектирование и строительство. Дом, квартира, сад». 2005.</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="bar" role="region" aria-label="Сколько нужно мебели"><span><span class="label">Нужно по нормам</span><b id="bNeed"></b><small id="bFit"></small></span><a href="#s-result">Подробнее</a></div>
   </div>
 
-  <footer><span>@cherednikova.design</span><a href="policy.html" style="color:inherit">Политика обработки данных</a></footer>
-</div>
+  <div class="band foot"><div class="wrap"><footer><span>@cherednikova.design</span><a href="policy.html">Политика обработки данных</a></footer></div></div>
+</main>
 
 <script>
 (function () {
@@ -269,7 +341,7 @@
   TYPES.forEach(function (t) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "type"; b.setAttribute("aria-pressed", "false"); b.dataset.id = t.id;
-    b.innerHTML = '<svg viewBox="0 0 44 44" fill="none" stroke="#1D4870" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[t.id] + '</svg><b>' + t.name + '</b><span>' + t.sub + '</span>';
+    b.innerHTML = '<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[t.id] + '</svg><span class="tx"><b>' + t.name + '</b><span>' + t.sub + '</span></span>';
     b.onclick = function () { selectType(t.id); };
     typesBox.appendChild(b);
   });
@@ -369,7 +441,8 @@
   function buildItems() {
     var t = T(), box = document.getElementById("items");
     box.innerHTML = ""; itemSteppers = [];
-    document.getElementById("itemsNum").textContent = t.items ? "04" : "03";
+    document.getElementById("navItems").textContent = t.items ? "Что будет храниться" : "Техника и мойка";
+    document.getElementById("itemsNum").textContent = t.items ? "4" : "3";
     if (t.items) {
       document.getElementById("itemsTitle").textContent = "Что будет храниться";
       document.getElementById("itemsHint").textContent = "Цифры стоят примерные. Поправьте те, что знаете точно.";
@@ -761,13 +834,14 @@
 
 
   // ---------- Схемы ----------
-  var COL = { long: "#c5d3e1", short: "#e2e9f0", jack: "#d3dde8", shelf: "#f1f0ee", shoe: "#d9c8b6", top: "#ebe6df", kid: "#dbe6d6", acc: "#efe6f0" };
+  // Оттенки серого, как весь калькулятор (решение Лизы 29.11.2026): зоны различаются тоном и иконками.
+  var COL = { long: "#c2c2c2", short: "#d6d6d6", jack: "#dcdcdc", shelf: "#ffffff", shoe: "#adadad", top: "#e9e9e9", kid: "#cfcfcf", acc: "#f4f4f4" };
 
   function elevation(r, have, H, haveWord) {
     var maxW = Math.max(have, r.need), pad = 6, top = 20, VW = 640, k = (VW - 2 * pad) / maxW, VH = Math.round(H * k) + top + 22;
     function X(v) { return pad + v * k; } function Y(v) { return top + (H - v) * k; }
     function rect(x, y, w, h, f, e) { return '<rect x="' + X(x).toFixed(1) + '" y="' + Y(y + h).toFixed(1) + '" width="' + Math.max(0, w * k).toFixed(1) + '" height="' + Math.max(0, h * k).toFixed(1) + '" fill="' + f + '" ' + (e || "") + '/>'; }
-    function rod(x, w, h) { return '<line x1="' + X(x).toFixed(1) + '" x2="' + X(x + w).toFixed(1) + '" y1="' + Y(h).toFixed(1) + '" y2="' + Y(h).toFixed(1) + '" stroke="#2E3222" stroke-width="2"/>'; }
+    function rod(x, w, h) { return '<line x1="' + X(x).toFixed(1) + '" x2="' + X(x + w).toFixed(1) + '" y1="' + Y(h).toFixed(1) + '" y2="' + Y(h).toFixed(1) + '" stroke="#252525" stroke-width="2"/>'; }
     var g = [], x = N.panel, rt = r.rodTop, used = {}, has = {};
     // Иконки в зоне (мм): в ряд, если зона широкая, иначе столбиком; размер по меньшей стороне.
     function ic(list, x0, w, y0, h, maxS) {
@@ -787,8 +861,8 @@
       var cw = w / n;
       for (var i = 0; i < n; i++) {
         var cx = x0 + cw * i;
-        if (i) g.push('<line x1="' + X(cx).toFixed(1) + '" x2="' + X(cx).toFixed(1) + '" y1="' + Y(rt).toFixed(1) + '" y2="' + Y(zoneTop).toFixed(1) + '" stroke="#2E3222" stroke-width="1" stroke-dasharray="3 3"/>');
-        g.push('<circle cx="' + X(cx + cw / 2).toFixed(1) + '" cy="' + Y(rt).toFixed(1) + '" r="4" fill="#FFFFFF" stroke="#2E3222" stroke-width="2"/>');
+        if (i) g.push('<line x1="' + X(cx).toFixed(1) + '" x2="' + X(cx).toFixed(1) + '" y1="' + Y(rt).toFixed(1) + '" y2="' + Y(zoneTop).toFixed(1) + '" stroke="#252525" stroke-width="1" stroke-dasharray="3 3"/>');
+        g.push('<circle cx="' + X(cx + cw / 2).toFixed(1) + '" cy="' + Y(rt).toFixed(1) + '" r="4" fill="#FFFFFF" stroke="#252525" stroke-width="2"/>');
         ic([kind], cx, cw, zoneTop, zoneH);
       }
       used.endrod = true;
@@ -819,12 +893,12 @@
           if (r.endRod) { var keep = rt; rt = rt2; endRods(x, s.w, sr, rt2 - N.shortH, N.shortH, si); rt = keep; } else { g.push(rod(x, s.w, rt2)); ic([si], x, s.w, rt2 - N.shortH, N.shortH); }
         }
       } else if (s.k === "shelf") {
-        for (var i = 0; i < r.levels; i++) { g.push(rect(x, i * N.shelfStep, s.w, N.shelfStep - 20, COL.shelf, 'stroke="#cfc9bf" stroke-width="1"')); ic(["stack"], x, s.w, i * N.shelfStep, N.shelfStep - 20, 0.9); }
+        for (var i = 0; i < r.levels; i++) { g.push(rect(x, i * N.shelfStep, s.w, N.shelfStep - 20, COL.shelf, 'stroke="#bdbdbd" stroke-width="1"')); ic(["stack"], x, s.w, i * N.shelfStep, N.shelfStep - 20, 0.9); }
       } else if (s.k === "shoe") {
         // Внизу обувь. Выше полки: ближайшие к уровню груди под шапки и шарфы, следующие под сумки, остальные свободны.
         // Сапоги на высокой полке слева, обувь пониже рядом на полках одна над другой; пустые полки бледные.
         r.shoeFit.rows.forEach(function (rw) {
-          g.push(rect(x + rw.x, rw.y, rw.w, rw.h - 15, COL.shoe, rw.n ? "" : 'stroke="#cfc9bf" stroke-width="1" fill-opacity=".45"'));
+          g.push(rect(x + rw.x, rw.y, rw.w, rw.h - 15, COL.shoe, rw.n ? "" : 'stroke="#bdbdbd" stroke-width="1" fill-opacity=".45"'));
           if (rw.n) ic([rw.kind], x + rw.x, rw.w, rw.y, rw.h - 15);
         });
         // Куртки над обувью слева, полки справа.
@@ -838,31 +912,31 @@
         lvl.sort(function (a, b) { return Math.abs(r.accBase + (a + 0.5) * N.bagRow - N.chest) - Math.abs(r.accBase + (b + 0.5) * N.bagRow - N.chest); });
         lvl.forEach(function (j, n) {
           var y0 = r.accBase + j * N.bagRow + 20, what = n < r.hatShelves ? hatI[n % hatI.length] : n < r.hatShelves + r.bagShelves ? "bag" : "";
-          g.push(rect(px, y0, pw, N.bagRow - 20, what ? COL.acc : COL.shelf, 'stroke="#cfc9bf" stroke-width="1"'));
+          g.push(rect(px, y0, pw, N.bagRow - 20, what ? COL.acc : COL.shelf, 'stroke="#bdbdbd" stroke-width="1"'));
           if (what) { ic([what], px, pw, y0, N.bagRow - 20); has.acc = true; } else has.shelf = true;
         });
       }
       x += s.w + N.panel;
     });
-    g.push('<rect x="' + X(0) + '" y="' + Y(H) + '" width="' + (r.need * k).toFixed(1) + '" height="' + (H * k).toFixed(1) + '" fill="none" stroke="#2E3222" stroke-width="1.5"/>');
-    var over = r.need > have, col = over ? "#765231" : "#1D4870";
+    g.push('<rect x="' + X(0) + '" y="' + Y(H) + '" width="' + (r.need * k).toFixed(1) + '" height="' + (H * k).toFixed(1) + '" fill="none" stroke="#252525" stroke-width="1.5"/>');
+    var col = "#252525";
     g.push('<rect x="' + X(0) + '" y="' + Y(H) + '" width="' + (have * k).toFixed(1) + '" height="' + (H * k).toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="3" stroke-dasharray="8 5"/>');
     g.push(label(X(have), 13, haveWord + " " + fmt(have), col, "end"));
-    g.push(label(X(r.need), VH - 4, "нужно " + fmt(r.need), "#2E3222", "end"));
+    g.push(label(X(r.need), VH - 4, "нужно " + fmt(r.need), "#252525", "end"));
     r.sections.forEach(function (s) { has[s.k] = true; });
     var LEG = [["long", "длинная одежда"], ["kid", "детские пальто"], ["jack", "куртки"], ["short", "на плечиках"], ["shelf", "полки"], ["acc", "шапки, шарфы, сумки"]];
-    var leg = '<div class="legend">' + LEG.filter(function (l) { return has[l[0]]; }).map(function (l) { return '<span><i style="background:' + COL[l[0]] + ';border:1px solid #e4e2dd"></i>' + l[1] + '</span>'; }).join("") + ((r.under || r.underKid || r.shoeW) ? '<span><i style="background:' + COL.shoe + '"></i>обувь</span>' : '') + (H > 1950 ? '<span><i style="background:' + COL.top + '"></i>' + (S.type === "hall" ? "полки над штангой" : "антресоль") + '</span>' : '') + '</div>';
+    var leg = '<div class="legend">' + LEG.filter(function (l) { return has[l[0]]; }).map(function (l) { return '<span><i style="background:' + COL[l[0]] + ';border:1px solid #bdbdbd"></i>' + l[1] + '</span>'; }).join("") + ((r.under || r.underKid || r.shoeW) ? '<span><i style="background:' + COL.shoe + ';border:1px solid #bdbdbd"></i>обувь</span>' : '') + (H > 1950 ? '<span><i style="background:' + COL.top + ';border:1px solid #bdbdbd"></i>' + (S.type === "hall" ? "полки над штангой" : "антресоль") + '</span>' : '') + '</div>';
     var INAME = { coat: "пальто", jacket: "куртки", dress: "платья", hanger: "вещи на плечиках", shoe: "обувь", boot: "сапоги", hat: "шапки", scarf: "шарфы", bag: "сумки", stack: "сложенные вещи", linen: "постельное бельё", pillow: "одеяла и подушки", suitcase: "место под чемоданы", endrod: "торцевая выдвижная штанга" };
     leg += '<div class="legend">' + ["coat", "dress", "jacket", "hanger", "endrod", "stack", "linen", "pillow", "shoe", "boot", "hat", "scarf", "bag", "suitcase"].filter(function (kd) { return used[kd]; }).map(function (kd) {
-      var pic = kd === "endrod" ? '<svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-3px;margin-right:4px" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#FFFFFF" stroke="#2E3222" stroke-width="2.4"/></svg>'
-        : '<svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-3px;margin-right:4px" fill="none" stroke="#2E3222" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + KICON[kd] + '</svg>';
+      var pic = kd === "endrod" ? '<svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-3px;margin-right:4px" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#FFFFFF" stroke="#252525" stroke-width="2.4"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-3px;margin-right:4px" fill="none" stroke="#252525" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + KICON[kd] + '</svg>';
       return '<span>' + pic + INAME[kd] + '</span>';
     }).join("") + '</div>';
     return svg(VW, VH, g) + leg;
   }
 
   // Кухня: нижний ряд модулей, над ним верхний; холодильник и пенал в полную высоту.
-  var KCOL = { fridge: "#c5d3e1", col: "#c5d3e1", sink: "#e2e9f0", dw: "#f1f0ee", drawers: "#ebe6df", cook: "#d9c8b6", stove: "#d9c8b6", side: "#e7ded2", mwc: "#ebe6df", rest: "#f8f6f2", cab: "#f3efe9", dryer: "#b9cadb", hood: "#a98e72", mw: "#dde3ea" };
+  var KCOL = { fridge: "#c4c4c4", col: "#c4c4c4", sink: "#e2e2e2", dw: "#f3f3f3", drawers: "#ebebeb", cook: "#b8b8b8", stove: "#b8b8b8", side: "#dadada", mwc: "#ebebeb", rest: "#fafafa", cab: "#f5f5f5", dryer: "#d0d0d0", hood: "#a8a8a8", mw: "#e0e0e0" };
   // Иконки 24×24, рисуются линией.
   var KICON = {
     fridge: '<rect x="6" y="2" width="12" height="20" rx="1.5"/><line x1="6" y1="9" x2="18" y2="9"/><line x1="8.5" y1="4.5" x2="8.5" y2="7"/><line x1="8.5" y1="11.5" x2="8.5" y2="15"/>',
@@ -897,14 +971,14 @@
   };
   var KNAME = { fridge: "холодильник", sink: "мойка", dw: "посудомойка", pot: "варочная панель", stove: "плита", oven: "духовка", mw: "микроволновка", hood: "вытяжка", dryer: "сушилка над мойкой", drawers: "ящики", cutlery: "ложки и вилки", pans: "кастрюли и сковородки", tray: "противни", ladle: "половники и лопатки", glass: "посуда и бокалы" };
   function kicon(kind, cx, cy, s) {
-    return '<g transform="translate(' + (cx - 12 * s).toFixed(1) + ',' + (cy - 12 * s).toFixed(1) + ') scale(' + s + ')" fill="none" stroke="#2E3222" stroke-width="' + (1.4 / s).toFixed(2) + '" stroke-linecap="round" stroke-linejoin="round">' + KICON[kind] + '</g>';
+    return '<g transform="translate(' + (cx - 12 * s).toFixed(1) + ',' + (cy - 12 * s).toFixed(1) + ') scale(' + s + ')" fill="none" stroke="#252525" stroke-width="' + (1.4 / s).toFixed(2) + '" stroke-linecap="round" stroke-linejoin="round">' + KICON[kind] + '</g>';
   }
 
   function kitchenStrip(mods, have, upper, inside) {
     var need = mods.reduce(function (a, m) { return a + m.w; }, 0), maxW = Math.max(have, need);
     var pad = 6, T = 20, VW = 640, k = (VW - 2 * pad) / maxW, upH = 60, gap = 36, lowH = 120, yLow = T + upH + gap, VH = yLow + lowH + 24, g = [], used = {};
-    function box(x0, y, w, h, f, line) { return '<rect x="' + (pad + x0 * k).toFixed(1) + '" y="' + y + '" width="' + (w * k).toFixed(1) + '" height="' + h + '" fill="' + f + '" ' + (line ? 'stroke="#cfc9bf" stroke-width="1"' : 'stroke="#FFFFFF" stroke-width="2"') + '/>'; }
-    function num(x0, w, y) { var cx = pad + (x0 + w / 2) * k; return w * k > 26 ? '<text x="' + cx.toFixed(1) + '" y="' + y + '" font-size="10.5" text-anchor="middle" fill="#2E3222" font-family="Montserrat, sans-serif">' + fmt(w) + '</text>' : ''; }
+    function box(x0, y, w, h, f, line) { return '<rect x="' + (pad + x0 * k).toFixed(1) + '" y="' + y + '" width="' + (w * k).toFixed(1) + '" height="' + h + '" fill="' + f + '" ' + (line ? 'stroke="#bdbdbd" stroke-width="1"' : 'stroke="#FFFFFF" stroke-width="2"') + '/>'; }
+    function num(x0, w, y) { var cx = pad + (x0 + w / 2) * k; return w * k > 26 ? '<text x="' + cx.toFixed(1) + '" y="' + y + '" font-size="10.5" text-anchor="middle" fill="#252525" font-family="Arial, Helvetica, sans-serif">' + fmt(w) + '</text>' : ''; }
     // Иконки столбиком по центру блока; в узком блоке мельче.
     function icons(list, x0, w, y, h) {
       var px = w * k, s = Math.min(1, (px - 6) / 24, (h - 18) / (list.length * 24)), cx = pad + (x0 + w / 2) * k;
@@ -939,17 +1013,17 @@
       icons(list, u[0], w, T, upH);
       g.push(num(u[0], w, T + upH - 5));
     });
-    var over = need > have, col = over ? "#765231" : "#1D4870";
+    var col = "#252525";
     g.push('<rect x="' + pad + '" y="' + T + '" width="' + (have * k).toFixed(1) + '" height="' + (yLow + lowH - T) + '" fill="none" stroke="' + col + '" stroke-width="3" stroke-dasharray="8 5"/>');
     g.push(label(pad + have * k, 13, "стена " + fmt(have), col, "end"));
-    g.push(label(pad + need * k, VH - 4, "нужно " + fmt(need), "#2E3222", "end"));
+    g.push(label(pad + need * k, VH - 4, "нужно " + fmt(need), "#252525", "end"));
     var order = ["fridge", "sink", "dryer", "dw", "pot", "stove", "oven", "hood", "mw", "drawers", "cutlery", "pans", "tray", "ladle", "glass"];
     var leg = '<div class="legend">' + order.filter(function (kd) { return used[kd]; }).map(function (kd) {
-      return '<span><svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-3px;margin-right:4px" fill="none" stroke="#2E3222" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + KICON[kd] + '</svg>' + KNAME[kd] + '</span>';
+      return '<span><svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-3px;margin-right:4px" fill="none" stroke="#252525" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + KICON[kd] + '</svg>' + KNAME[kd] + '</span>';
     }).join("") + '</div>';
     return svg(VW, VH, g) + leg;
   }
-  function label(x, y, t, c, a) { return '<text x="' + x.toFixed(1) + '" y="' + y + '" font-size="12" text-anchor="' + a + '" fill="' + c + '" font-family="Montserrat, sans-serif">' + t + '</text>'; }
+  function label(x, y, t, c, a) { return '<text x="' + x.toFixed(1) + '" y="' + y + '" font-size="14" text-anchor="' + a + '" fill="' + c + '" font-family="Arial, Helvetica, sans-serif">' + t + '</text>'; }
   function svg(w, h, g) { return '<svg class="scheme" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Схема: сколько нужно по нормам и сколько есть места">' + g.join("") + '</svg>'; }
 
   // ---------- Тексты по типу ----------
@@ -973,7 +1047,7 @@
     if (d < 0) h += '<p class="verdict bad">Не хватает ' + mm(-d) + '</p>';
     else h += '<p class="verdict good">Помещается, запас ' + mm(d) + '</p>';
     h += '<p class="sub">По нормам нужно от ' + mm(o.need) + ', ' + o.haveLabel + ' ' + mm(o.have) + '.</p>';
-    h += o.scheme;
+    h += '<div class="panel">' + o.scheme + '</div>';
     if (o.note) h += '<p class="note">' + o.note + '</p>';
     function row(r) { return '<tr><td>' + r[0] + (r[1] ? '<small>' + r[1] + '</small>' : '') + '</td><td class="n">' + (r[2] ? mm(r[2]) : "—") + '</td></tr>'; }
     h += '<table>';
@@ -987,6 +1061,11 @@
     h += '</ul>';
     if (o.sizes) h += '<h3>Размеры, которые стоит заложить</h3><ul class="sizes">' + o.sizes.map(function (x) { return '<li>' + x + '</li>'; }).join("") + '</ul>';
     document.getElementById("result").innerHTML = h;
+    // Итог в плашке справа на широком экране и внизу на узком
+    ["s", "b"].forEach(function (p) {
+      document.getElementById(p + "Need").textContent = mm(o.need);
+      document.getElementById(p + "Fit").textContent = d < 0 ? "Не хватает " + mm(-d) : "Помещается, запас " + mm(d);
+    });
     resetLead();
     store("calcState", JSON.stringify(S));
 
@@ -1035,7 +1114,7 @@
   var LAST = "";
   function source() {
     var s = ""; try { s = new URLSearchParams(location.search).get("src") || ""; } catch (e) {}
-    var names = { tg: "Telegram-канал", ig: "Instagram: ManyChat", "ig-stories": "Instagram: сториз", "ig-bio": "Instagram: шапка профиля" };
+    var names = { tg: "Telegram-канал", ig: "Instagram: ManyChat", "ig-stories": "Instagram: сториз", "ig-bio": "Instagram: шапка профиля", yt: "YouTube" };
     return names[s] || s || "прямая ссылка";
   }
   var leadForm = document.getElementById("leadForm"), leadMsg = document.getElementById("formmsg"), leadDone = document.getElementById("done"), pdfUrl = "";
@@ -1080,7 +1159,7 @@
     leadForm.style.setProperty("display", "none", "important"); // resetLead() при новом расчёте снимает hidden, поэтому прячем стилем
     var dl = document.createElement("div");
     dl.innerHTML = '<button class="btn" type="button" id="dlBtn">Скачать расчёт PDF</button><p class="formmsg" id="dlMsg" role="status"></p>';
-    gate.appendChild(dl);
+    gate.querySelector(".wrap").appendChild(dl);
     document.getElementById("dlBtn").addEventListener("click", function () {
       var b = this, m = document.getElementById("dlMsg"); b.disabled = true; m.textContent = "Готовлю расчёт…";
       makePdf().then(function (pdf) {
@@ -1092,12 +1171,12 @@
   }
 
   // ---------- PDF с расчётом в стиле калькулятора ----------
-  // Библиотека jsPDF и шрифты (Montserrat и Oswald, только латиница и кириллица) лежат рядом со страницей и грузятся при отправке.
+  // Библиотека jsPDF и шрифты лежат рядом со страницей и грузятся при отправке. Стиль тот же, что у PDF калькулятора стоимости.
   var pdfAssets = null;
   function toB64(buf) { var b = new Uint8Array(buf), s = "", i; for (i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
   function loadPdfAssets() {
     if (pdfAssets) return pdfAssets;
-    var names = ["Montserrat-Light", "Montserrat-Regular", "Montserrat-SemiBold", "Oswald-Medium", "Oswald-SemiBold"];
+    var names = ["PlayfairDisplay-Regular", "Montserrat-Regular"];
     var lib = window.jspdf ? Promise.resolve() : new Promise(function (ok, fail) {
       var s = document.createElement("script"); s.src = "lib/jspdf.umd.min.js"; s.onload = ok; s.onerror = fail; document.head.appendChild(s);
     });
@@ -1143,15 +1222,15 @@
     };
   }
   function iconSvg(inner) {
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#2E3222" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + inner + "</svg>";
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#252525" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + inner + "</svg>";
   }
   function makePdf() {
     return loadPdfAssets().then(function (F) {
       var R = readResult(), vb = R.svg.viewBox.baseVal;
       // Текст внутри картинки из SVG на iPhone не всегда рисуется, поэтому подписи схемы и легенды пишет сам jsPDF,
       // а в картинки идут только фигуры и иконки. Две подписи схемы («место…» сверху, «нужно…» снизу) убираем из её копии.
-      var cl = R.svg.cloneNode(true), caps = [].map.call(cl.querySelectorAll('text[font-size="12"]'), function (t) {
-        var c = { text: plain(t.textContent), color: t.getAttribute("fill") || "#2E3222", x: parseFloat(t.getAttribute("x")) || 0, anchor: t.getAttribute("text-anchor") || "start" };
+      var cl = R.svg.cloneNode(true), caps = [].map.call(cl.querySelectorAll('text[font-size="14"]'), function (t) {
+        var c = { text: plain(t.textContent), color: t.getAttribute("fill") || "#252525", x: parseFloat(t.getAttribute("x")) || 0, anchor: t.getAttribute("text-anchor") || "start" };
         t.parentNode.removeChild(t);
         return c;
       });
@@ -1162,123 +1241,118 @@
   }
   function drawPdf(F, R, schemeImg, icons, caps) {
     var doc = new window.jspdf.jsPDF({ unit: "pt", format: "a4", compress: true });
-    var FONTS = { MontL: "Montserrat-Light", Mont: "Montserrat-Regular", MontSB: "Montserrat-SemiBold", OswM: "Oswald-Medium", OswSB: "Oswald-SemiBold" };
-    Object.keys(FONTS).forEach(function (k) { doc.addFileToVFS(FONTS[k] + ".ttf", F[FONTS[k]]); doc.addFont(FONTS[k] + ".ttf", k, "normal"); });
-    var INK = "#2E3222", SOFT = "#6b6e62", BLUE = "#1D4870", TERRA = "#765231", LINE = "#e4e2dd";
-    var PW = 595.28, PH = 841.89, L = 44, RR = PW - 44, W = RR - L, TOP = 80, BOT = PH - 64, y = TOP;
-    function fnt(name, size, col, space) { doc.setFont(name, "normal"); doc.setFontSize(size); doc.setTextColor(col || INK); doc.setCharSpace(space || 0); }
-    function rule(yy, w, col, x1, x2) { doc.setDrawColor(col); doc.setLineWidth(w); doc.line(x1 || L, yy, x2 || RR, yy); }
-    function chrome() { fnt("Mont", 8.5, SOFT, 0.3); doc.text("Ника Чередникова", L, 38); doc.text("Калькулятор хранения", RR, 38, { align: "right" }); rule(46, 1.5, BLUE); }
-    function ensure(h) { if (y + h > BOT) { doc.addPage(); chrome(); y = TOP; } }
-    function lines(text, w) { return doc.splitTextToSize(text, w); }
-    function para(text, name, size, col, w, gap) {
-      fnt(name, size, col);
-      lines(text, w || W).forEach(function (ln) { ensure(size * 1.45); y += size * 1.1; doc.text(ln, L, y); y += size * 0.35; });
+    doc.addFileToVFS("pf.ttf", F["PlayfairDisplay-Regular"]); doc.addFont("pf.ttf", "PF", "normal");
+    doc.addFileToVFS("ms.ttf", F["Montserrat-Regular"]); doc.addFont("ms.ttf", "MS", "normal");
+    var INK = "#252525", MUTED = "#6B6B6B", LINE = "#E4E4E4";
+    var PW = 595.28, PH = 841.89, X = 56, RR = PW - 56, W = RR - X, TOP = 64, BOTTOM = PH - 60, y = TOP;
+    function fnt(name, size, col) { doc.setFont(name, "normal"); doc.setFontSize(size); doc.setTextColor(col || INK); }
+    function put(s, x, yy, size, col, right) { fnt("PF", size, col); doc.text(s, x, yy, right ? { align: "right" } : {}); }
+    function small(s, x, yy, size, col) { fnt("MS", size, col || MUTED); doc.text(s.toUpperCase(), x, yy, { charSpace: size * 0.3 }); }
+    function rule(yy, w, col) { doc.setDrawColor(col); doc.setLineWidth(w); doc.line(X, yy, RR, yy); }
+    function need(h) { if (y + h > BOTTOM) { doc.addPage(); y = TOP; } }
+    // Число не отрываем от тысяч и от «мм» при переносе строки
+    function wrap(s, size, w) { fnt("PF", size); return doc.splitTextToSize(String(s).replace(/(\d) (?=\d{3}(?!\d)|мм|см)/g, "$1\u00a0"), w); }
+    function para(s, size, col, w, gap) {
+      var lh = size * 1.5;
+      wrap(s, size, w || W).forEach(function (ln) { need(lh); y += lh; put(ln, X, y, size, col); });
       y += gap || 0;
     }
-    function heading(text, size, col, gap) { fnt("OswSB", size, col, 0.3); ensure(size * 2); y += size * 1.05; doc.text(text.toUpperCase(), L, y); y += gap || size * 0.5; }
-    function image(img, maxH) {
-      var k = Math.min(W / img.w, maxH / img.h), w = img.w * k, h = img.h * k, x0 = L + (W - w) / 2;
-      ensure(h + 30); y += 12; doc.addImage(img.data, "PNG", x0, y, w, h);
-      var at = { x: x0, y: y, k: k, h: h };
-      y += h + 24;
-      return at;
-    }
+    function heading(s) { need(90); y += 36; wrap(s.toUpperCase(), 13, W).forEach(function (ln) { put(ln, X, y, 13); y += 17; }); y -= 3; }
 
-    chrome();
     var head = LAST.split("\n"), title = head[0], params = [];
     for (var i = 1; i < head.length && !/^(•|Нижние модули:)/.test(head[i]); i++) params.push(head[i]);
-    fnt("OswSB", 36, INK, 0.4); doc.text("ВАШ РАСЧЁТ", L, y + 26);
-    fnt("OswSB", 36, BLUE, 0.4); doc.text(title.toUpperCase(), L, y + 64);
-    y += 64 + 16;
-    [0, 1, 2].forEach(function (k) { doc.setFillColor(BLUE); doc.circle(L + 3.5 + k * 11, y, 3.5, "F"); });
-    y += 12;
-    params.forEach(function (p) { para(p.replace(/(: |, )([А-ЯЁ])/g, function (m, a, b) { return a + b.toLowerCase(); }), "MontL", 10.5, INK, W, 1); });
-    y += 12; rule(y, 1.5, BLUE); y += 8;
-    heading(R.verdict, 22, R.good ? BLUE : TERRA, 8);
-    para(R.sub, "Mont", 10.5, INK, W, 6);
-    var at = image(schemeImg, 400);
-    caps.forEach(function (c, i) {
-      fnt("MontSB", 8.5, c.color);
-      doc.text(c.text, at.x + c.x * at.k, i === 0 ? at.y - 3 : at.y + at.h + 10, { align: c.anchor === "end" ? "right" : c.anchor === "middle" ? "center" : "left" });
+    small("Ника Чередникова · дизайнер интерьера", X, y, 7.5);
+    put(new Date().toLocaleDateString("ru-RU"), RR, y, 9, MUTED, true);
+    y += 46; put("ВАШ РАСЧЁТ", X, y, 22);
+    y += 30; put(title.toUpperCase(), X, y, 22); y += 8;
+    params.forEach(function (p) { para(p.replace(/(: |, )([А-ЯЁ])/g, function (m, a, b) { return a + b.toLowerCase(); }), 10.5, INK, W, 1); });
+    y += 30; wrap(R.verdict, 24, W).forEach(function (ln) { y += 4; put(ln, X, y, 24); y += 22; }); y -= 12;
+    para(R.sub, 10.5, MUTED, W, 16);
+
+    // Схема: картинка, две подписи пишет сам jsPDF
+    var k = Math.min(W / schemeImg.w, 380 / schemeImg.h), w = schemeImg.w * k, h = schemeImg.h * k, x0 = X + (W - w) / 2;
+    need(h + 30); y += 12; doc.addImage(schemeImg.data, "PNG", x0, y, w, h);
+    caps.forEach(function (c, n) {
+      fnt("MS", 8, INK);
+      doc.text(c.text, x0 + c.x * k, n === 0 ? y - 1 : y + h + 8, { align: c.anchor === "end" ? "right" : c.anchor === "middle" ? "center" : "left" });
     });
+    y += h + 24;
     if (R.legend.length) {
-      fnt("Mont", 9, SOFT);
+      fnt("MS", 8.5, MUTED);
       var lp = [], lx = 0, lrow = 0;
       R.legend.forEach(function (it) {
         var iw = 16 + doc.getTextWidth(it.name) + 14;
         if (lx > 0 && lx + iw > W) { lx = 0; lrow++; }
         lp.push({ x: lx, row: lrow }); lx += iw;
       });
-      ensure((lrow + 1) * 16 + 4);
-      R.legend.forEach(function (it, i) {
-        var px = L + lp[i].x, py = y + lp[i].row * 16;
-        if (icons[i]) doc.addImage(icons[i].data, "PNG", px, py, 11, 11);
-        else if (it.color) { var rgb = it.color.match(/\d+/g) || [204, 204, 204]; doc.setFillColor(+rgb[0], +rgb[1], +rgb[2]); doc.roundedRect(px, py + 1, 9, 9, 2, 2, "F"); }
-        fnt("Mont", 9, SOFT); doc.text(it.name, px + 16, py + 8.5);
+      need((lrow + 1) * 16 + 4);
+      R.legend.forEach(function (it, n) {
+        var px = X + lp[n].x, py = y + lp[n].row * 16;
+        if (icons[n]) doc.addImage(icons[n].data, "PNG", px, py, 11, 11);
+        else if (it.color) { var rgb = it.color.match(/\d+/g) || [204, 204, 204]; doc.setFillColor(+rgb[0], +rgb[1], +rgb[2]); doc.setDrawColor("#bdbdbd"); doc.setLineWidth(0.6); doc.rect(px, py + 1, 9, 9, "FD"); }
+        fnt("MS", 8.5, MUTED); doc.text(it.name, px + 16, py + 8.5);
       });
       y += (lrow + 1) * 16 + 2;
     }
-    if (R.note) para(R.note, "MontL", 9.5, SOFT, W, 6);
+    if (R.note) para(R.note, 9.5, MUTED, W, 6);
 
     // Таблица по отделениям
-    y += 4;
+    y += 14;
     R.rows.forEach(function (r) {
-      if (r.head) { ensure(40); y += 12; fnt("OswM", 12, BLUE, 0.3); y += 12; doc.text(r.head.toUpperCase(), L, y); y += 8; return; }
-      fnt("Mont", 10.5, INK);
-      var nm = lines(r.name, W - 96), sm = r.small ? (fnt("MontL", 8.5, SOFT), lines(r.small, W - 96)) : [], h = 8 + nm.length * 14 + sm.length * 11.5 + 5;
-      ensure(h); rule(y, r.total ? 1.4 : 0.5, r.total ? INK : LINE);
-      var yy = y + 8;
-      fnt(r.total ? "MontSB" : "Mont", 10.5, INK); nm.forEach(function (ln) { yy += 11; doc.text(ln, L, yy); yy += 3; });
-      fnt("MontL", 8.5, SOFT); sm.forEach(function (ln) { yy += 9; doc.text(ln, L, yy); yy += 2.5; });
-      fnt("MontSB", 10.5, INK); doc.text(r.n, RR, y + 19, { align: "right" });
-      y += h;
+      if (r.head) { need(80); y += 16; small(r.head, X, y, 7.5, INK); y += 12; return; }
+      var nm = wrap(r.total ? r.name.toUpperCase() : r.name, 11, W - 100), sm = r.small ? wrap(r.small, 9, W - 100) : [], rh = 9 + nm.length * 15 + sm.length * 12.5 + 6;
+      need(rh); rule(y, 0.6, r.total ? INK : LINE);
+      put(r.n, RR, y + 20, 11, INK, true);
+      var yy = y + 20;
+      nm.forEach(function (ln) { put(ln, X, yy, 11); yy += 15; });
+      yy -= 1; sm.forEach(function (ln) { put(ln, X, yy, 9, MUTED); yy += 12.5; });
+      y += rh;
     });
 
     // Что проверить и размеры
     R.blocks.forEach(function (b) {
-      y += 14; heading(b.title, 14, INK, 6);
+      heading(b.title);
       b.items.forEach(function (it) {
-        fnt("Mont", 10.5, INK);
-        var pad = it.cls ? 28 : 2, ln = lines(it.text, W - pad - 2), h = 8 + ln.length * 14 + 3;
-        ensure(h); rule(y, 0.5, LINE);
-        if (it.cls === "ok") { doc.setDrawColor(BLUE); doc.setLineWidth(1.3); doc.lines([[3, 3.2], [6.5, -8]], L + 3, y + 17, [1, 1], "S"); }
-        else if (it.cls === "warn") { fnt("MontSB", 11, TERRA); doc.text("!", L + 6, y + 19); }
-        fnt("Mont", 10.5, INK);
-        ln.forEach(function (t, k) { doc.text(t, L + pad, y + 19 + k * 14); });
-        y += h;
+        var pad = it.cls ? 24 : 0, ln = wrap(it.text, 10.5, W - pad), ih = 8 + ln.length * 15 + 4;
+        need(ih); rule(y, 0.6, LINE);
+        if (it.cls === "ok") { doc.setDrawColor(INK); doc.setLineWidth(0.9); doc.lines([[3, 3.2], [6.5, -8]], X + 1, y + 16, [1, 1], "S"); }
+        else if (it.cls === "warn") { fnt("MS", 11, INK); doc.text("!", X + 4, y + 18); }
+        ln.forEach(function (t, n) { put(t, X + pad, y + 18 + n * 15, 10.5); });
+        y += ih;
       });
     });
 
-    // Синий блок «Что калькулятор не увидит»
-    var BW = W - 36, CLOSE = "Такие мелочи лучше обсудить до того, как заказывать мебель. Давайте сделаем это на созвоне: расскажете, что храните и что не устраивает сейчас, а я посмотрю ваш расчёт и подскажу, с чего начать.";
-    fnt("Mont", 10.5, "#e3eaf1");
-    var intro = lines(R.unseenIntro, BW), items = R.unseen.map(function (s) { return lines(s, BW - 14); }), close = lines(CLOSE, BW);
-    var bh = 22 + 24 + intro.length * 14.5 + 6 + items.reduce(function (a, l) { return a + l.length * 14.5 + 3; }, 0) + 8 + close.length * 14.5 + 18 + 36 + 22;
-    y += 26; ensure(bh);
-    doc.setFillColor(BLUE); doc.roundedRect(L, y, W, bh, 10, 10, "F");
-    var by = y + 22, bx = L + 18;
-    fnt("OswSB", 16, "#FFFFFF", 0.3); by += 16; doc.text("ЧТО КАЛЬКУЛЯТОР НЕ УВИДИТ", bx, by); by += 10;
-    fnt("Mont", 10.5, "#e3eaf1");
-    intro.forEach(function (t) { by += 14.5; doc.text(t, bx, by); }); by += 6;
-    items.forEach(function (l) { l.forEach(function (t, k) { by += 14.5; if (k === 0) doc.text("•", bx, by); doc.text(t, bx + 14, by); }); by += 3; });
-    by += 8; close.forEach(function (t) { by += 14.5; doc.text(t, bx, by); }); by += 18;
-    doc.setFillColor("#FFFFFF"); doc.roundedRect(bx, by, BW, 36, 9, 9, "F");
-    fnt("OswM", 13, BLUE, 0.4); doc.text("НАПИСАТЬ НИКЕ В TELEGRAM: @NIKACAGE", bx + BW / 2, by + 23, { align: "center" });
-    doc.link(bx, by, BW, 36, { url: "https://t.me/NikaCage" });
-    y += bh + 8;
+    // Источники стоят перед плашкой, чтобы не уезжать одной строкой на новую страницу
+    if (R.sources.length) { y += 8; para("Источники: " + R.sources.join(" "), 8.5, MUTED, W, 0); }
 
-    // Источники
-    if (R.sources.length) { y += 10; para("Источники: " + R.sources.join(" "), "MontL", 8, SOFT, W, 0); }
+    // Серая плашка «Что калькулятор не увидит» с чёрной кнопкой
+    var P = 22, BW = W - P * 2, CLOSE = "Такие мелочи лучше обсудить до того, как заказывать мебель. Давайте сделаем это на созвоне: расскажете, что храните и что не устраивает сейчас, а я посмотрю ваш расчёт и подскажу, с чего начать.";
+    var intro = wrap(R.unseenIntro, 10.5, BW), items = R.unseen.map(function (s) { return wrap(s, 10.5, BW - 14); }), close = wrap(CLOSE, 10.5, BW);
+    var bh = P + 26 + intro.length * 15.5 + 6 + items.reduce(function (a, l) { return a + l.length * 15.5 + 3; }, 0) + 6 + close.length * 15.5 + 18 + 38 + P;
+    y += 26; need(bh);
+    doc.setFillColor("#F5F5F5"); doc.rect(X, y, W, bh, "F");
+    var bx = X + P, by = y + P + 12;
+    put("ЧТО КАЛЬКУЛЯТОР НЕ УВИДИТ", bx, by, 13); by += 14;
+    intro.forEach(function (t) { by += 15.5; put(t, bx, by, 10.5); }); by += 6;
+    items.forEach(function (l) { l.forEach(function (t, n) { by += 15.5; if (n === 0) put("•", bx, by, 10.5); put(t, bx + 14, by, 10.5); }); by += 3; });
+    by += 6; close.forEach(function (t) { by += 15.5; put(t, bx, by, 10.5); }); by += 18;
+    doc.setFillColor(INK); doc.rect(bx, by, BW, 38, "F");
+    var bt = "НАПИСАТЬ НИКЕ В TELEGRAM: @NIKACAGE", cs = 1.6;
+    fnt("MS", 8, "#FFFFFF");
+    doc.text(bt, bx + (BW - doc.getTextWidth(bt) - cs * (bt.length - 1)) / 2, by + 22, { charSpace: cs });
+    doc.link(bx, by, BW, 38, { url: "https://t.me/NikaCage" });
+    y += bh + 8;
 
     // Колонтитул на каждой странице
     var n = doc.getNumberOfPages();
     for (var p = 1; p <= n; p++) {
-      doc.setPage(p); rule(PH - 44, 1.5, BLUE);
-      fnt("Mont", 8.5, SOFT, 0.3); doc.text("@cherednikova.design", L, PH - 30);
-      var lt = "Написать Нике: @NikaCage"; doc.text(lt, RR, PH - 30, { align: "right" });
-      doc.link(RR - doc.getTextWidth(lt), PH - 40, doc.getTextWidth(lt), 14, { url: "https://t.me/NikaCage" });
-      if (n > 1) { doc.text(p + " / " + n, PW / 2, PH - 30, { align: "center" }); }
+      doc.setPage(p);
+      small("@cherednikova.design", X, PH - 36, 7);
+      var lt = "Написать Нике: @NikaCage"; fnt("PF", 9, MUTED);
+      var lw = doc.getTextWidth(lt), lx0 = n > 1 ? (PW - lw) / 2 : RR - lw;
+      doc.text(lt, n > 1 ? PW / 2 : RR, PH - 36, { align: n > 1 ? "center" : "right" });
+      doc.link(lx0, PH - 46, lw, 14, { url: "https://t.me/NikaCage" });
+      if (n > 1) put(p + " / " + n, RR, PH - 36, 9, MUTED, true);
     }
     doc.setProperties({ title: "Расчёт хранения. Ника Чередникова", author: "Ника Чередникова", creator: "Калькулятор хранения" });
     return { base64: toB64(doc.output("arraybuffer")), url: URL.createObjectURL(doc.output("blob")), doc: doc };
